@@ -352,3 +352,24 @@ after a gap, position jump, speed jump, a long parked life then motion). Next: w
 'theft' items with wb1_jumps.py, find what they share, count it per window and cell (WB, EB-right) against Mio's excess and on the
 two labelled 1600 clips; only if it carries the bulk, a one-page tracker arm (association gated by physically possible change),
 judged on the chains (research_tracker_break.py), GPU only with operator go.
+
+## ADDENDUM 13 2026-11-28: wb1 fully judged - 34/45 correct; the thefts are WB-left gate_full re-associations after a gap
+Scripts (read-only): audit_report.py wb1, wb1_jumps.py, gap_theft.py W [G=8] (counted tracks with an internal gap >= G),
+gap_size.py W [G=10] (per track, the max area ratio across its gaps >= G; per cell; label bins on 1600), wb1_reverse.py.
+Page fix (Step 9.149): audit.html skipped 17 items - a clicked button kept focus and Space (play/pause) also clicked Next; the
+page now blurs buttons, lists unanswered items ('Left:'), and stores an answer by item id. 15 answers 'wrong movement' with the
+claimed legs re-saved were the operator reading the batch as E->N only; on asking, the movements are right - recoded 'correct'
+(note on each answer).
+Bad news first: **45 items is a small, path-stratified sample; the rates below are not cell rates and do not sum to Mio's excess.**
+- 34/45 correct. full|- 16/16, exit_only|branch1 3/3. Errors: 5 theft (all full|gate_full: 136, 138, 152, 167 WB-left; 146
+  WB-right), 4 not-in-intersection (154, 155, 157 WB-right partials at 1100, lives 1.2-4 s, near boxes w131-268; 172 WB-thru
+  motion_ray), 2 wrong movement (142 motion_ray: true S->W; 158 motion_lane: true W->E, the one flipped car).
+- By cell: WB-left 8/12 correct (4 thefts), WB-thru 11/14, WB-right 15/19.
+- The 4 WB-left thefts share one physical impossibility: after a gap of 10-50 frames the id's box comes back x22-x478 in area
+  (near w284 -> far w29 in 16 frames). Among the 45 items, "area >= 10x across a gap >= 10" picks those 4 and no correct item
+  (the nearest correct ones: 148 x3.5 after 10, 166 x3.9 after 9). 146 (WB-right, x2.4 after 11) is not caught.
+- Volume of that signature (gap_size.py, gap >= 10 and area >= 10x): all cells 79 / 28 / 68 counted tracks (0700/1100/1600),
+  WB-left 14 / 5 / 4 against WB-left excess +16 / +5 / +13. On the labelled 1600 clips only 2 tracks carry it, both correct.
+- A gap >= 10 alone is common (25-30% of counted tracks; queue occlusion) and only weakly worse on labels (65/86 correct vs 209/235).
+Unproven: that a gap-size gate in the tracker removes these thefts without breaking real cars (2 labelled correct tracks carry the
+signature); what the WB-thru/WB-right over-count is - the thefts do not carry it (WB-thru and WB-right errors here are partials).
