@@ -290,3 +290,22 @@ Bad news first: **negative both ways; nothing to build.**
 - Ruling of this diagnosis: the red-minute EB-right excess is real (two operator hand counts at 16:32, one at 12:15), but no
   geometric, timing, wait, churn or hand-over signature in the tracks isolates it. EB-right is PARKED until a new instrument or
   a labelled red phase gives car-level truth for those minutes. Next: the WB over-count (+62 / +43 / +58, full journeys).
+
+## ADDENDUM 10 2026-11-28: WB over-count, first pass - labels are clean, the excess looks like twin ids, unproven
+Scripts (read-only): wb_labels.py [O=26] (every counted event from O in the two labelled 1600 clips: which label owns it),
+wb_doubles.py WINDOW [O] [SHOW] (counted WB tracks whose box has IoU >= 0.3 with ANOTHER COUNTED track for >= 10 frames).
+Legs: 26 WB, 27 SB, 28 EB, 29 NB. Stills: screenshots/cam2_redebr/pair_8443_8482.png.
+Bad news first: **no arm yet; the double measure is not validated.**
+- Labelled 1600 clips: WB labels 20/20 correct (7/7 at 16:05, 13/13 at 16:50). 6 "phantoms": 4 cross the exit after the clip
+  ends (796, 6790, 6801, 6822: not phantoms). Real errors 2/20: 6798 (rescue_supports, 22 points) overlaps the correct
+  6780 for 17 frames = a double; 6727 (motion_lane, h 17, far road (498,159)->(103,121)) given origin WB = wrong origin.
+- Box-overlap pairs involving a counted WB track: 0700 75 pairs (73 WB events whose partner has the SAME movement), 1100 34 (25),
+  1600 38 (22). Against excess +62 / +43 / +58: same-movement pairs could carry about half of 0700's excess, but only about 11 of 1600's.
+- Cross-movement pairs include long ones (8443 26->28 with 8482 28->29, 100 frames; 13601 28->29 with 13608 26->29, 55;
+  8443 with 8550, 52). Stills of 8443/8482: 8443 lives 70 s (17:06:01-17:07:11), from the near-left edge (parked car) to
+  the far top-right corner; 8482 lives 34 s from the far right to the top-left parked rows. They look like long-lived ids
+  jumping between cars, not one car counted twice. If true, ONE tracker defect feeds both the WB and the EB-right cells.
+Unproven: whether the same-movement pairs are doubles or neighbouring queued cars (a short pair at IoU 0.3 can be two real
+cars); whether long-lived wandering ids exist in volume. Next: (1) validate wb_doubles pairs against labels (pairs with both
+ids owned by different correct labels = false doubles) and tighten the test; (2) count tracks that live >= 30 s AND travel
+between far-apart regions (id-jump signature), per window, and see if they carry WB + EB-right excess.
