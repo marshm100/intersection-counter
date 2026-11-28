@@ -276,3 +276,17 @@ Bad news first: **still no separable class, so still no arm.**
 - No parked lot in the tracks: no box in the top row sits still >= 120 s (max 106 / 42 / 51 s). But there is a churn of
   short still boxes (729 / 317 / 263 never-moving tracks, median life 1-3 s) - something there is re-born over and over.
 Unproven: what 3907/3952/4008 are, and whether the churn of short still boxes feeds the 28->29 excess.
+
+## ADDENDUM 9 2026-11-28: the top-row churn and id hand-overs do not carry the red EB-right excess - EB-right PARKED
+Scripts (read-only): ebr_churn.py WINDOW [R] [LABELS] (is a counted 28->29 a still top-row box itself, re-born beside one, or
+handed over from one), ebr_handover.py WINDOW [R] [SHOW] (a predecessor died <= 2 s / 20 px before the birth: its fate).
+Bad news first: **negative both ways; nothing to build.**
+- Churn: counted 28->29 tracks that come from the top-row still boxes, green vs red: 1600 37% / 30%, 1100 41% / 45%,
+  0700 39% / 37%. Labelled clips: true 28->29 8/20 (40%), not-true 2/5 (40%). The "churn" is mostly the EB queue itself (a
+  right-turner first seen standing in the queue): every right turn has it, so it cannot separate anything.
+- Hand-overs are twice as common in red at 1600 (63/238 vs 72/562) and 0700 (29/125 vs 15/133), not at 1100 (17/130 vs 29/267).
+  But the predecessor is mostly a DROPPED piece (no_origin / classifier_insufficient / derive_insufficient): the car is still
+  counted once. Predecessors that were themselves counted (a possible double) in red: 10 / 3 / 9 - against excesses of +66 / +42 / +61.
+- Ruling of this diagnosis: the red-minute EB-right excess is real (two operator hand counts at 16:32, one at 12:15), but no
+  geometric, timing, wait, churn or hand-over signature in the tracks isolates it. EB-right is PARKED until a new instrument or
+  a labelled red phase gives car-level truth for those minutes. Next: the WB over-count (+62 / +43 / +58, full journeys).
