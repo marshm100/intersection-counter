@@ -395,3 +395,27 @@ re-associations" are linker joins, not tracker associations. No arm run yet; the
   cars on the 1600 clips (whether they stay correct needs the pass-2 replay).
 Unproven: the count effect of either candidate (needs the arm: pass-2 replay of the 12 windows + journey labels); whether
 146 (edge exit then a near-edge birth) needs its own rule; what 2259 is.
+
+## ADDENDUM 15 2026-11-28: the scale gate is built (flag off, arm sg1 drafted); 146 is scale, 167 is a merged box, the WB-right "fragments" are trailers
+Code (Step 9.152): backend/services/tracklet_linker.py _link_cost - THE SCALE GATE behind LINKER_SCALE_GATE (config, default 0):
+refuse a join when max(sa,sb)/min(sa,sb) > 1 + LINKER_RESID_BASE + LINKER_RESID_PER_S * gap (no new constant). linker_signature()
+carries the key only when ON (default lka2190b dumps keep their hash). 3 unit tests (test_tracklet_linker.py); full suite exit 0.
+Plan: docs/plan_linker_scale_gate_2026-11-28.md (control sfdel 91.88 / 11 windows; arm stem sgone). NOT scored - needs operator go.
+Scripts (CPU, read-only): towed.py W (counted tracks riding in lockstep with another track).
+Bad news first: **the gate does not fix 167, and the trailers are not the WB-right excess (0700 only measured).**
+- In-code gate = link_scale.py 'ratio' exactly: links 1385->1285 / 1189->1139 / 2068->1968 (pre_sf0 basis).
+- 146 (7433 + 7436, 0700): IS scale. 7433 is a near car sliding out at the right edge (tail scale 111.6, boxes w250->w19 as it
+  clips); 7436 a far w24 box born at (628,182). Ratio 6.40 > limit 2.66 -> refused. No edge rule needed.
+- 167 (2246, 1600): NOT scale. Video: 2246 is ONE box over the ambulance + teal jeep (26 frames, w34->w145->w92), dies when the
+  white pickup passes in front. Both vehicles have their own tracks (ambulance 2243 from f1466442, jeep 2250). Under the gate
+  2246 links to 2259 instead of 2252: 2259 is a still far box (w16-22) beside the ambulance, ratio 3.81 < limit 4.64 at a 1.76 s
+  gap. 2246 is a merged double box (tracker stacked-box guard territory), not a linker failure - no new rule.
+- 154 / 155 / 157 (1100, 'not in intersection'): on video all three are TOWED TRAILERS - a boat trailer behind a white pickup
+  (5153), a trailer carrying a police UTV behind a police SUV (920), a landscaping trailer behind a pickup (8239). The detector
+  boxes the trailer/cargo as a vehicle; its track follows the tow vehicle and is counted as a second WB-right.
+- Volume (towed.py: another track coexists >= 70% of the life, boxes touch within 0.25 box, offset drift < 0.5 box): 0700
+  counted 5887, towed-like 30 (NBT 7, SBT 8, EBT 5, EBR 3, ...), WB-right only 1 (6187 with 6193), partner counted too in 27.
+  So at 0700 trailers explain ~1 of the +26 WB-right excess. 1100 / 1600 not finished (stopped for the handoff; ~10 min each).
+  Caveat: the test is a first cut - queue followers at a stop also touch with constant offset; the 30 are unjudged.
+Unproven: the arm's count effect; towed volume at 1100/1600 and how many of the 30 are trailers vs queued pairs; what the
+WB-right excess is.

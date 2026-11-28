@@ -93,3 +93,34 @@ def test_shipped_default(gates):
     go = [(260.0 + f, 50.0, 40.0 + 3.0 * f) for f in range(25)]
     out, fams, stats, ids = _run(gates, _rows(1, stop), _rows(2, go))
     assert ids == {1, 2}
+
+
+# THE SCALE GATE (config.LINKER_SCALE_GATE, arm sg1 2026-11-28): a near big piece and a far
+# small piece born where the big one WOULD BE are two vehicles - the residual in mean box units
+# lets them join; the box may not change size by more than the residual allowance.
+def test_scale_gate_refuses_a_near_big_to_far_small_join(gates, monkeypatch):
+    import backend.config as cfg
+    big = _rows(1, A, box=40.0)
+    small = _rows(2, B, box=4.0)            # ratio 10 > 1 + 1.0 + 1.5 * 1.5 = 4.25
+    monkeypatch.setattr(cfg, "LINKER_SCALE_GATE", False)
+    _, fams, _, ids = _run(gates, big, small)
+    assert ids == {1}                        # the join the gate exists to refuse
+    monkeypatch.setattr(cfg, "LINKER_SCALE_GATE", True)
+    _, fams, _, ids = _run(gates, big, small)
+    assert ids == {1, 2} and fams == {}
+
+
+def test_scale_gate_keeps_a_car_growing_as_it_approaches(gates, monkeypatch):
+    import backend.config as cfg
+    monkeypatch.setattr(cfg, "LINKER_SCALE_GATE", True)
+    _, fams, _, ids = _run(gates, _rows(1, A, box=10.0), _rows(2, B, box=14.0))
+    assert ids == {1} and fams == {1: [1, 2]}
+
+
+def test_scale_gate_off_keeps_the_default_signature(monkeypatch):
+    import backend.config as cfg
+    from backend.services.tracklet_linker import linker_signature
+    monkeypatch.setattr(cfg, "LINKER_SCALE_GATE", False)
+    assert "LINKER_SCALE_GATE" not in linker_signature()
+    monkeypatch.setattr(cfg, "LINKER_SCALE_GATE", True)
+    assert linker_signature()["LINKER_SCALE_GATE"] is True

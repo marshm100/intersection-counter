@@ -574,6 +574,12 @@ LINKER_FOLLOWER_RATIO = 0.5      # head nearer the leader's death point than hal
                                  # prediction residual (leader moved >= 1 box) = follower
 LINKER_STOP_DIST_BOXES = 1.0     # stopped: re-born within 1 box of the same spot
 LINKER_MIDBOX_COST = 6.0         # cost of a piece ending / starting mid-box
+# THE SCALE GATE (arm sg1, 2026-11-28, docs/plan_linker_scale_gate_2026-11-28.md): the residual gate measures
+# in box units s = mean(sa, sb), so a near w284 piece joined to a far w5 piece gets s ~145 px and a 200 px jump
+# passes (all 5 cam2 wb1 audit thefts, diag_cam2_eb_right Addendum 14). A vehicle's box cannot change size across a
+# gap by more than the same allowance: refuse a join when max(sa, sb) / min(sa, sb) > 1 + LINKER_RESID_BASE +
+# LINKER_RESID_PER_S * gap. No new constant. OFF until shipped.
+LINKER_SCALE_GATE = _os2.environ.get("LINKER_SCALE_GATE", "0") in ("1", "true", "on")
 # THE NO-CROSSING SIDE DOOR (2026-09-26, arm nf1, declared in
 # docs/plan_basis_2026-09-11.md before scoring). A track that crossed no
 # gate and that the joint shape scorer refused is still given a destination

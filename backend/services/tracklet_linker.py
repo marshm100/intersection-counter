@@ -121,6 +121,9 @@ def _link_cost(A, B, fps, moving_level: bool, c):
     fa, xa, ya, vxa, vya, sa = A
     fb, xb, yb, vxb, vyb, sb = B
     g = (fb - fa) / fps
+    allow = c.LINKER_RESID_BASE + c.LINKER_RESID_PER_S * max(g, 0.0)
+    if c.LINKER_SCALE_GATE and max(sa, sb) / max(min(sa, sb), 1.0) > 1.0 + allow:
+        return None                       # THE SCALE GATE: a box cannot change size that much across the gap
     s = max(1.0, (sa + sb) / 2.0)
     speed_a = math.hypot(vxa, vya)
     if moving_level:
@@ -129,7 +132,7 @@ def _link_cost(A, B, fps, moving_level: bool, c):
         rf = math.hypot(xb - px, yb - py) / s
         rb = math.hypot(xa - qx, ya - qy) / s
         r = max(rf, rb)
-        if r > c.LINKER_RESID_BASE + c.LINKER_RESID_PER_S * max(g, 0.0):
+        if r > allow:
             return None
         if (speed_a >= c.STITCH_STAT_SPEED_PXS and math.hypot(vxb, vyb) >= c.STITCH_STAT_SPEED_PXS
                 and _angle_deg(vxa, vya, vxb, vyb) > c.CHAIN_DIR_TOL_DEG):
@@ -419,7 +422,7 @@ def ensure_linked_dump(project_id: str, camera_id: int, variant: str,
 
 def linker_signature() -> dict:
     c = _cfg()
-    return {k: getattr(c, k) for k in (
+    sig = {k: getattr(c, k) for k in (
         "LINKER_LEVEL1_GAP_S", "LINKER_MOVE_GAP_MIN_S", "LINKER_MOVE_GAP_MAX_S",
         "LINKER_OVERLAP_MAX_S", "LINKER_OVERLAP_MAX_FRAC", "LINKER_RESID_BASE",
         "LINKER_RESID_PER_S", "LINKER_SIGMA_BASE", "LINKER_SIGMA_PER_S",
@@ -427,3 +430,6 @@ def linker_signature() -> dict:
         "STITCH_STAT_SPEED_PXS", "CHAIN_DIR_TOL_DEG", "CHAIN_BEARING_END_S",
         "THEFT_SPLIT", "THEFT_SAMPLE_S", "THEFT_MOVE_WPS", "THEFT_RUN_S",
         "THEFT_RUN_BOXES", "THEFT_REVERSE_DEG", "THEFT_TURN_SIZE_FRAC")}
+    if c.LINKER_SCALE_GATE:   # keyed only when on, so the default's lk<sig> dumps keep their hash
+        sig["LINKER_SCALE_GATE"] = True
+    return sig
