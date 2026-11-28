@@ -233,3 +233,25 @@ Bad news first: **this reverses Addendum 4's generalisation.** Only the 08:31 sa
   far-road tracks' full paths against all four gates (which leg's line do they cross before 28?).
 Next: classify the 1600 red-minute EB-right tracks by where they are born and which gates they cross (far-road right-to-left vs EB
 queue); if far-road traffic is the bulk, that is a tracking/origin cause -> one-page arm (no line redraws: solve in software).
+
+## ADDENDUM 7 2026-11-28: the red-minute EB-right tracks take the TRUE EB-right path - geometry cannot separate them
+Scripts (read-only): red_ebr_class.py WINDOW [R] [ALL] (every counted 28->29 in EB-red minutes: birth, gate-crossing order,
+where along 28 it crosses, u=0 at (614,167), u=1 at (352,110)); ebr_labels.py (every 28->29 in the two labelled 1600 clips:
+which label owns the track); zoom.py OUT WINDOW N tids (crops of the far corner along a track). Stills: screenshots/cam2_redebr/.
+Bad news first:
+- **Addendum 6's "far-road cross traffic over the far end of gate 28" is wrong as geometry.** The red-minute EB-right tracks
+  cross 28 at the 28/29 corner (u 0.75-0.9, heading due left) and leave by 29 toward (60-170,105) - the same place and path as
+  the operator's labelled TRUE EB-rights (labels enter 28 at (360-384,110-117), u ~0.85-0.93; true track 664 ends at (90,107)).
+  1600: 238 red-minute EB-right events = 165 full journeys crossing 28 at the corner + 27 full at u<0.75 + 46 partials.
+  1100: 130 = 106 corner + 9 + 15 partials. The excess (+66 / +42) is a minority hidden inside this shape: no line, side,
+  heading or birth-place test splits it from real right turns. **No software arm can be written from geometry.**
+- The labelled clips do not show the excess: 16:05 truth 15 / ours 14, 16:50 truth 10 / ours 11 on 28->29 (Mio 14 / 10).
+  Their phantoms: 929 crosses after the clip end (not a phantom), 686 is the front piece of label 119's car (a double), 655
+  unread. Labelled minutes are mostly EB green; the operator labelled one 28->29 in red 16:06 (at 16:06:00.0), ours 2.
+- What the 16:32 cars ARE is still unproven. 3907 (zoom_3907.png): a dark car sits at the corner 16:32:02-12 while SB-thru
+  traffic crosses in front, then moves left along the top into the S leg at 16:32:12-16 - it LOOKS like a right on red,
+  yet the operator pressed nothing and Mio has 0. 4008 (zoom_4008.png): the box starts on a car in the static rows at the
+  top right (they look like a parking lot), then sits on a moving car at the corner 2 s later - possibly an id jump.
+Next: operator eyes on 16:32:00-16:32:40 at the top corner (3907, 4008, 3952): right turns from Town East, cars leaving
+the corner lot, or a tracker id jump? Only that answer says whether this is a reference question, a lot-driveway rule, or
+a tracking defect. Still pending: the confirming fleet on the promoted sf0 dumps (expect 91.88).
