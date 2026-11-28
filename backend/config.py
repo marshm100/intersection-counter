@@ -610,6 +610,11 @@ NOCROSS_SMALL_FRAC = 0.05
 # identity test in pass-2; write-then-reject.
 COEXISTING_TWIN_DEDUP = _os2.environ.get(
     "COEXISTING_TWIN_DEDUP", "1") in ("1", "true", "on")
+# Arm tw1 (docs/plan_twin_scale_free_2026-11-28.md): drop the twin dedup's pixel
+# centre-distance test (STITCH_STAT_DIST 35 px). A near-field truck's cab box or a
+# semi's trailer box sits 44-121 px off the whole-vehicle centre at IoU 0.2-0.6, so
+# the pixel test keeps both events; the IoU test is already scale-free. OFF = today.
+TWIN_DEDUP_SCALE_FREE = _os2.environ.get("TWIN_DEDUP_SCALE_FREE", "0") in ("1", "true", "on")
 
 APPLY_GATE_HEADROOM = 0.03    # incumbent must under-claim vs census by >= this
 APPLY_GATE_FLOOD_MAX = 0.15   # candidate per-cell excess mass / census cap

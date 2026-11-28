@@ -419,3 +419,46 @@ Bad news first: **the gate does not fix 167, and the trailers are not the WB-rig
   Caveat: the test is a first cut - queue followers at a stop also touch with constant offset; the 30 are unjudged.
 Unproven: the arm's count effect; towed volume at 1100/1600 and how many of the 30 are trailers vs queued pairs; what the
 WB-right excess is.
+
+## ADDENDUM 16 2026-11-28: the WB-right trickle is ONE VEHICLE, TWO BOXES - near-field cab/half boxes the twin dedup misses by a pixel constant, and towed trailers
+Scripts (CPU, read-only): towed.py W [--list] (vectorised: 0700 in 12 s, was ~10 min; same 30 hits), towpair.py W T..,
+rigs.py W [SH] [D] [--list CELL] (counted pairs of the SAME movement riding together), pairsheet.py W OUT a+b,.. (4 crops per
+pair), pairfeat.py W a+b:tag,.. (the twin dedup's own measures), sim_twin.py W [--list] (COEXISTING_TWIN_DEDUP re-run on the
+counted events WITHOUT its 35 px distance test: the NEW rejections, per cell vs Miovision, label owners on 1600),
+wbr_permin.py [APP] [MV], trailer_feat.py W a+b:tag,.. Sheets: screenshots/cam2_wbr_rigs/.
+Bad news first: **the fix found (arm tw1) carries only 11 / 4 / 8 of the WB-right excess +26 / +20 / +32, and it drops 6 real
+cars of 57 judged. The trailers carry the rest of the disputed minute and have no rule yet. Nothing here is scored.**
+- towed.py at 1100 / 1600: 34 / 51 towed-like counted tracks, WB-right 0 / 3. It misses the three audit trailers (154/155/157):
+  a turning rig's offset rotates (drift 0.9-4.7 > 0.5). The towed.py hits are mostly cross-movement pairs - two cars, not rigs.
+- rigs.py: WB-right same-movement riding pairs 15 / 14 / 14. On video (0700, all 15): 9 are ONE vehicle with two boxes (the
+  whole pickup/SUV + a box on its cab or one half: 3889+3893, 4323/4325/4328 (three ids), 6187+6283, 7395+7396, 7640+7679,
+  8380+8390, 10007+10058), 6 are a real queued follower.
+- Why the shipped twin dedup misses them (pairfeat.py): every double has median IoU 0.28-0.48 (passes its IoU >= 0.2) but centre
+  distance 44-78 px - over STITCH_STAT_DIST 35 px, a pixel constant that fails on any w200-350 near-field box. Every two-car pair
+  had IoU 0.00-0.05.
+- sim_twin.py (the dedup without the pixel test): new rejections 37 / 7 / 18, WB-right 11 / 4 / 8; they fall in cells we
+  over-count (0700 NB-thru 11 vs +27, SB-thru 8 vs +73; WB-thru 3 vs +18). Labels: one victim in a clip - 6798 (1600 m50), the
+  known double of 6780; 6780 stays correct. Judged on sheets, all 62: 51 one vehicle two boxes (semis cab+trailer, box trucks,
+  pickups towing, near pickups/SUVs), 6 two real cars (9131+9135, 7394+7402, 2055+2082, 2162+2176, 13449+13608, 6710+6707), 2
+  unsure (5422+5430, 14346+14344), 3 not viewed (WB-right 6276, 8105, 9238). The 6 real-car pairs sit at IoU 0.21-0.27, a band
+  real doubles share (2408 0.21, 1837 0.25, 3294 0.24, 4414 0.21): no cut separates them; none proposed.
+- Arm tw1 built: TWIN_DEDUP_SCALE_FREE (config, default 0) skips the pixel test in turn_merge.twin_track_dedup; 2 unit tests;
+  plan docs/plan_twin_scale_free_2026-11-28.md. A deletion (one constant use), not a new rule. Needs operator go after sg1.
+- Per minute (wbr_permin.py): the excess is a trickle - per-minute diff within -2..+4, 15-min bins +0..+7, in all three windows.
+  Worst minute 1100 12:47 (ours 7, Mio 3), checked by eye (m1247.png + tw1100.png): the minute has 3 real WB-right vehicles -
+  pickup 8191 towing a landscaping trailer, pickup 8253, white van 8259 towing an enclosed trailer. Mio 3 is right. Our extra 4
+  are the two trailers, two ids each (8239 + 8241; 8261 + 8266). tw1 removes 8239 only (a trailer box sits BESIDE its tow
+  vehicle, IoU ~0).
+- Trailer vs queued follower (trailer_feat.py, 6 trailer pairs vs 5 queue pairs, small): trailers touch their tow (median edge
+  gap -0.29..+0.29 box), the gap holds (p90-p10 0.42-0.88) and the trailer moves whenever the tow moves (speed ratio >= 1.3);
+  followers' gap swings 1.9-8.7 and they sit still while the leader pulls away (ratio 0.06-0.38). A candidate separation,
+  not a rule - it would need thresholds, and 6 trailers are too few.
+Unproven: tw1's count effect on any camera (cams 1, 3, 4, 5 not looked at); whether the 6 real-car losses cost more than the
+51 doubles gain on the labels (the labelled clips hold almost no near trucks); trailer volume per window; what the remaining
+WB-right excess is after tw1 and trailers (0700 +15, 1100 +16, 1600 +24 left after tw1's simulated cut).
+- Trailer volume, first cut (trailer_count.py: same movement, IoU < 0.2, edge gap +-0.5 box, gap spread < 1.0, speed ratio
+  >= 0.7): 464 / 258 / 526 pairs, but NB-thru 194/89/157 and SB-thru 206/123/320 - far-field platoons (small cars bumper to
+  bumper, moving together) carry the same signature. NOT specific; not a rule. WB-right 0 / 13 / 7 (1100 holds all three
+  audit trailers and the 12:47 van trailer 8259+8261).
+Next: (1) arm tw1 fleet + labels, after sg1, operator go; (2) trailer test: count rigs by the touching-and-moving-together
+signature per window and cell, sheet 20 hits, compare with WB-right / SB-thru excess - only then a tracker or pass-2 arm.

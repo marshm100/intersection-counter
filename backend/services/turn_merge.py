@@ -147,6 +147,7 @@ def twin_track_dedup(db: str | Path, camera_id: int, rows, fps) -> dict:
     one vehicle is one count regardless of how the twin classified."""
     import numpy as np
 
+    from backend.config import TWIN_DEDUP_SCALE_FREE
     from backend.services.track_chains import STITCH_STAT_DIST
 
     db = str(db)
@@ -194,7 +195,7 @@ def twin_track_dedup(db: str | Path, camera_id: int, rows, fps) -> dict:
                     continue
                 pi, pj = si[ii], sj[jj]
                 d = np.hypot(pi[:, 2] - pj[:, 2], pi[:, 3] - pj[:, 3])
-                if np.median(d) > STITCH_STAT_DIST:
+                if not TWIN_DEDUP_SCALE_FREE and np.median(d) > STITCH_STAT_DIST:
                     continue
                 x1 = np.maximum(pi[:, 2] - pi[:, 4] / 2, pj[:, 2] - pj[:, 4] / 2)
                 x2 = np.minimum(pi[:, 2] + pi[:, 4] / 2, pj[:, 2] + pj[:, 4] / 2)
