@@ -1,6 +1,6 @@
 # ARM sg1 — the linker's scale gate (2026-11-28)
 
-Built (code + unit tests), NOT scored. No fleet or label run until the operator says go.
+Built (code + unit tests). Operator GO 2026-11-28; fleet running, log runs/v2_week1/sgone_fleet.log.
 Acts on docs/diag_cam2_eb_right_2026-11-28.md Addenda 13-15. Form: docs/ARM_TEMPLATE.md.
 
 ## Bad news and what is unproven (read first)
