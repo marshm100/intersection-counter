@@ -1,6 +1,6 @@
 # ARM tw1 — the twin dedup without its pixel distance (2026-11-28)
 
-Built (flag + unit tests), NOT scored. Operator GO 2026-11-28; fleet queued to start when sgone_fleet.log shows its exit line (log runs/v2_week1/twone_fleet.log). Runs AFTER arm sg1 (never two
+Built (flag + unit tests), NOT scored. Operator GO 2026-11-28; first run KILLED by Claude Code for low system memory before any window finished (runs/v2_week1/twone_fleet_KILLED_lowmem.log); NOT scored; re-run one fleet at a time. Runs AFTER arm sg1 (never two
 fleets at once). Acts on docs/diag_cam2_eb_right_2026-11-28.md Addendum 16. Form: docs/ARM_TEMPLATE.md.
 
 ## Bad news and what is unproven (read first)

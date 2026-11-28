@@ -1,6 +1,6 @@
 # ARM sg1 — the linker's scale gate (2026-11-28)
 
-Built (code + unit tests). Operator GO 2026-11-28. FIRST RUN VOID (runs/v2_week1/sgone_fleet_BROKEN_import.log: 9/11 windows FAILED on an import after backend/ was edited mid-fleet; LESSONS 2026-11-28). Re-run queued after tw1, log runs/v2_week1/sgone_fleet.log.
+Built (code + unit tests). Operator GO 2026-11-28. FIRST RUN VOID (runs/v2_week1/sgone_fleet_BROKEN_import.log: 9/11 windows FAILED on an import after backend/ was edited mid-fleet; LESSONS 2026-11-28). Re-run was queued after tw1 but never started (killed for low system memory with tw1); NOT scored.
 Acts on docs/diag_cam2_eb_right_2026-11-28.md Addenda 13-15. Form: docs/ARM_TEMPLATE.md.
 
 ## Bad news and what is unproven (read first)
