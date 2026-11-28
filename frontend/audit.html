@@ -43,6 +43,7 @@
   .keys b { color: var(--ink); font-family: ui-monospace, Consolas, monospace; background: var(--line);
             padding: 0 5px; border-radius: 3px; }
   .muted { color: var(--muted); }
+  #left button { padding: 2px 7px; font-size: 12px; }
   #toast { position: absolute; top: 10px; right: 10px; background: #065f46; color: #fff;
            padding: 6px 12px; border-radius: 5px; opacity: 0; transition: opacity .3s; pointer-events: none; }
   #toast.err { background: #7f1d1d; }
@@ -59,6 +60,7 @@
     <div class="row" style="justify-content:space-between"><h2 style="margin:0">Progress</h2>
       <span id="prog" class="muted"></span></div>
     <div class="progress"><div id="progBar" style="width:0"></div></div>
+    <div id="left" class="row" style="margin-top:6px"></div>
   </div>
   <div class="claim" aria-live="polite">
     <div class="muted" id="where"></div>
@@ -202,15 +204,23 @@
     const done = items.filter(i => i.answer).length;
     $('prog').textContent = `${done} of ${items.length} done`;
     $('progBar').style.width = (items.length ? 100 * done / items.length : 0) + '%';
+    // the items still to judge, by number - click one to go there (wb1, 2026-11-28: the loop hid 17 of them)
+    const left = items.map((it, j) => [it, j]).filter(([it]) => !it.answer);
+    $('left').innerHTML = left.length ? '<span class="muted">Left:</span> ' +
+      left.map(([it, j]) => `<button type="button" data-j="${j}">${j + 1}</button>`).join('') : '';
+    $('left').querySelectorAll('button').forEach(b => b.addEventListener('click', () => load(Number(b.dataset.j))));
   }
   function fillLegs(sel, chosen) {
     sel.innerHTML = legs.map(l => `<option value="${l.leg_id}">${esc(legName(l))}</option>`).join('');
     if (chosen != null) sel.value = String(chosen);
   }
+  let loadSeq = 0;
   async function load(i) {
     if (!items.length) return;
-    idx = (i + items.length) % items.length;
-    item = await api(`/api/projects/${pid}/audit-items/${items[idx].item_id}`);
+    const j = (i + items.length) % items.length, seq = ++loadSeq;
+    const got = await api(`/api/projects/${pid}/audit-items/${items[j].item_id}`);
+    if (seq !== loadSeq) return;  // a later load superseded this one
+    idx = j; item = got;
     if (legsCam !== item.camera_id) {
       legs = (await api(`/api/projects/${pid}/cameras/${item.camera_id}/calibration`)).legs || [];
       legsCam = item.camera_id;
@@ -234,14 +244,17 @@
 
   async function answer(verdict) {
     if (!item) return;
+    const it = item;
     const body = { verdict, note: $('note').value };
     if (verdict === 'wrong_movement') {
       body.true_origin_leg_id = Number($('trueO').value); body.true_dest_leg_id = Number($('trueD').value);
     }
     try {
-      const a = await api(`/api/projects/${pid}/audit-items/${item.item_id}/answer`,
+      const a = await api(`/api/projects/${pid}/audit-items/${it.item_id}/answer`,
         { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-      items[idx].answer = a; renderProgress(); toast('Saved');
+      const k = items.findIndex(x => x.item_id === it.item_id);
+      if (k >= 0) items[k].answer = a;
+      renderProgress(); toast('Saved');
       nextTodo();
     } catch (e) { toast('Not saved: ' + e.message, true); }
   }
@@ -266,7 +279,10 @@
   $('replayBtn').addEventListener('click', start);
   $('speed').addEventListener('change', e => vid.playbackRate = Number(e.target.value));
   $('scrub').addEventListener('input', e => vid.currentTime = t0() + Number(e.target.value));
+  document.addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) b.blur(); });
+  document.addEventListener('keyup', ev => { if (ev.key === ' ' && ev.target.tagName === 'BUTTON') ev.preventDefault(); });
   document.addEventListener('keydown', ev => {
+    if (ev.target.tagName === 'BUTTON' && (ev.key === ' ' || ev.key === 'Enter')) ev.target.blur();
     if (ev.target.tagName === 'INPUT') { if (ev.key === 'Enter' && !$('wrongBox').hidden) answer('wrong_movement'); return; }
     if (ev.target.tagName === 'SELECT' && ev.key !== 'Enter') return;
     const k = ev.key.toLowerCase();
