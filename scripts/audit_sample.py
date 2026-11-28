@@ -35,6 +35,40 @@ SOURCE_WORDS = {None: "path shape", "-": "path shape", "gate_full": "both gate c
                 "straight_reroute": "straight-path reroute", "demoted": "demoted"}
 
 
+def add_event(batch: str, ev: dict, rows: np.ndarray, legname: dict) -> bool:
+    """One audit item for counted event ev (keys cam, window, vid, fps, t, o, de, mv, src, tag, go, gd)
+    from its track in the dump rows. False when the track is not in the dump."""
+    tr = rows[rows[:, 0] == ev["t"]]
+    if not len(tr):
+        return False
+    tr = tr[np.argsort(tr[:, 1])]
+    fps = ev["fps"]
+    f0, f1 = float(tr[0, 1]), float(tr[-1, 1])
+    if (f1 - f0) / fps > MAX_CLIP_S:          # keep the end that decided it
+        if ev["tag"] == "exit_only":
+            f0 = f1 - MAX_CLIP_S * fps
+        else:
+            f1 = f0 + MAX_CLIP_S * fps
+    sel = tr[(tr[:, 1] >= f0) & (tr[:, 1] <= f1)]
+    step = max(1, len(sel) // 300)
+    track = [[int(r[1]), round(float(r[2]), 1), round(float(r[3]), 1),
+              round(float(r[4]), 1), round(float(r[5]), 1)] for r in sel[::step]]
+    ln = lambda lid: legname.get(lid, "?") if lid is not None else "none"  # noqa: E731
+    how = {"full": f"entered over {ln(ev['go'])}, left over {ln(ev['gd'])}",
+           "entry_only": f"entered over {ln(ev['go'])}, exit not seen",
+           "exit_only": f"entry not seen, left over {ln(ev['gd'])}",
+           "no_crossing": "crossed no gate line"}.get(ev["tag"], ev["tag"])
+    src = SOURCE_WORDS.get(ev["src"], ev["src"] or "path shape")
+    ea.add_item(ej.PROJ, {
+        "batch": batch, "camera_id": ev["cam"], "video_id": ev["vid"], "window": ev["window"],
+        "vehicle_track_id": ev["t"], "stratum": f"{ev['tag']}|{ev['src'] or '-'}",
+        "claimed_origin_leg_id": ev["o"], "claimed_dest_leg_id": ev["de"],
+        "claimed_movement": ev["mv"], "claim_detail": f"{how} · decided by {src}",
+        "start_frame": int(f0 - PAD_S * fps), "end_frame": int(f1 + PAD_S * fps),
+        "fps": fps, "track_json": track})
+    return True
+
+
 def main() -> int:
     batch = sys.argv[1]
     stem = sys.argv[2] if len(sys.argv) > 2 else "fr3"
@@ -71,35 +105,8 @@ def main() -> int:
     for (cam, tag), evs in sorted(pool.items()):
         k = PER_TAG.get(tag, 4)
         for ev in rng.sample(evs, min(k, len(evs))):
-            rows = rows_of[(ev["cam"], ev["window"])]
-            tr = rows[rows[:, 0] == ev["t"]]
-            if not len(tr):
+            if not add_event(batch, ev, rows_of[(ev["cam"], ev["window"])], legname):
                 continue
-            tr = tr[np.argsort(tr[:, 1])]
-            fps = ev["fps"]
-            f0, f1 = float(tr[0, 1]), float(tr[-1, 1])
-            if (f1 - f0) / fps > MAX_CLIP_S:          # keep the end that decided it
-                if tag == "exit_only":
-                    f0 = f1 - MAX_CLIP_S * fps
-                else:
-                    f1 = f0 + MAX_CLIP_S * fps
-            sel = tr[(tr[:, 1] >= f0) & (tr[:, 1] <= f1)]
-            step = max(1, len(sel) // 300)
-            track = [[int(r[1]), round(float(r[2]), 1), round(float(r[3]), 1),
-                      round(float(r[4]), 1), round(float(r[5]), 1)] for r in sel[::step]]
-            ln = lambda lid: legname.get(lid, "?") if lid is not None else "none"  # noqa: E731
-            how = {"full": f"entered over {ln(ev['go'])}, left over {ln(ev['gd'])}",
-                   "entry_only": f"entered over {ln(ev['go'])}, exit not seen",
-                   "exit_only": f"entry not seen, left over {ln(ev['gd'])}",
-                   "no_crossing": "crossed no gate line"}.get(tag, tag)
-            src = SOURCE_WORDS.get(ev["src"], ev["src"] or "path shape")
-            ea.add_item(ej.PROJ, {
-                "batch": batch, "camera_id": cam, "video_id": ev["vid"], "window": ev["window"],
-                "vehicle_track_id": ev["t"], "stratum": f"{tag}|{ev['src'] or '-'}",
-                "claimed_origin_leg_id": ev["o"], "claimed_dest_leg_id": ev["de"],
-                "claimed_movement": ev["mv"], "claim_detail": f"{how} · decided by {src}",
-                "start_frame": int(f0 - PAD_S * fps), "end_frame": int(f1 + PAD_S * fps),
-                "fps": fps, "track_json": track})
             n += 1
         print(f"cam{cam} {tag:12} pool {len(evs):5}  sampled {min(k, len(evs))}")
     print(f"{n} items in batch {batch}")
