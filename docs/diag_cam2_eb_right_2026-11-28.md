@@ -330,3 +330,25 @@ Bad news first: **neither lead is the bulk; no tracking arm.**
   origin) - about the window rate, but 2 cases cannot name a class.
 Unproven: what carries the WB trickle. Next options (operator's pick): (a) no labels - WB-right excess by posterior source vs
 SB-right / NB-right rates; (b) labels - a third labelled cam2 1600 clip or a WB-only event audit batch for car-level precision.
+
+## ADDENDUM 12 2026-11-28: WB event audit wb1 - the operator sees thefts; a separating theft definition is NOT found yet
+Scripts (read-only): wb_audit_sample.py (batch wb1: 45 counted WB events on the sf0 control, per window full right 4 / thru 3 /
+left 3 + 5 partial, clip minutes avoided), wb1_jumps.py (per wb1 item, the two largest frame-to-frame jumps of its track:
+step in box widths, area ratio, gap), size_theft.py W [R=4] [MINGAP=1] (counted tracks with an area change >= R between two
+consecutive observations at gap >= MINGAP, plus lives >= 30 s, per cell; label judgement on study_1600).
+Audit change: a 'theft' verdict (key 6: one id rides two vehicles) in event_audit.VERDICTS, audit.html and audit_report.py; the
+server was restarted so it accepts it.
+Bad news first: **no arm. The theft signature is the operator's first look, not a count; at writing 7/45 items are judged,
+all 'correct' (6 WB-right, 1 WB-left), and no item carries the 'theft' verdict yet.**
+- Operator on first look at wb1: "most are thefts" (the box jumps between cars); the E->N (WB-right) items are real and fine.
+- The WB-left items show gap re-associations with an impossible size change: 138 (0700, 60 s life) w284 near -> w29 far after
+  a 16-frame gap, area x478; 136 x123 after 46 frames; 152 x124 after 50; 167 x22 after 10 (167 lives 101 s). A car cannot
+  change its distance to the camera ~10x in under 2 s.
+- No threshold separates yet. Area >= 4x between observations (any gap) fires on ~18% of counted tracks and they are mostly
+  correct (labels 54/68 at 1600): detection jitter and partial boxes make 4x common. Area >= 10x after a gap >= 2 frames fires
+  on only 82 counted tracks at 1600 (WB 13) against WB excess +58: too narrow to be the bulk.
+Unproven: that thefts carry the WB trickle at all; which physical quantity separates a theft from a partial box (size jump
+after a gap, position jump, speed jump, a long parked life then motion). Next: when wb1 is judged, audit_report.py wb1, list the
+'theft' items with wb1_jumps.py, find what they share, count it per window and cell (WB, EB-right) against Mio's excess and on the
+two labelled 1600 clips; only if it carries the bulk, a one-page tracker arm (association gated by physically possible change),
+judged on the chains (research_tracker_break.py), GPU only with operator go.
