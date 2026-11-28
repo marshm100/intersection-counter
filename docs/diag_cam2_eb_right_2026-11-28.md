@@ -373,3 +373,25 @@ Bad news first: **45 items is a small, path-stratified sample; the rates below a
 - A gap >= 10 alone is common (25-30% of counted tracks; queue occlusion) and only weakly worse on labels (65/86 correct vs 209/235).
 Unproven: that a gap-size gate in the tracker removes these thefts without breaking real cars (2 labelled correct tracks carry the
 signature); what the WB-thru/WB-right over-count is - the thefts do not carry it (WB-thru and WB-right errors here are partials).
+
+## ADDENDUM 14 2026-11-28: the wb1 thefts are the TRACKLET LINKER joining two cars - not the tracker
+Scripts (CPU, read-only): theft_pieces.py ITEM.. (which raw pre_sf0 tracker ids make up a counted lka2190b linked id),
+theft_replay.py (tracker replay from the detection cache with match_log; did NOT reproduce the dump - not used),
+link_scale.py W [min|ratio] (re-links the raw pre_sf0 dump with a changed join test; lists the joins it removes and the
+1600 label owners of the families it breaks).
+Bad news first: **every analysis since Addendum 10 read the LINKED dump (EJ.locate picks lka2190b_pre_sf0_*); the "gap
+re-associations" are linker joins, not tracker associations. No arm run yet; the candidate below is unscored.**
+- All 5 thefts are two raw tracker ids joined by the linker, and the raw tracker was right to break them: 136 = 10047
+  (near w236-243, 6 rows) + 10055 (far w20, from f+53); 138 = 2638 (near w284-300) + 2650 (w5 at the left edge, from f+162)
+  + 2719; 152 = 6676 (ends near w203) + 6712 (far w21); 167 = 2246 (w34->w92) + 2252 (far w21); 146 = 7433 (ends at the right
+  edge (633,251)) + 7436 (born at (628,182)).
+- Cause: tracklet_linker._link_cost measures the two-way prediction residual in box units s = mean(sa, sb). A near w284 piece
+  joined to a far w5 piece gets s ~145 px, so a 200 px jump reads as ~1.4 box units and passes LINKER_RESID_BASE + PER_S * gap.
+- Candidate "min": s = min(sa, sb). Refuses 4 of the 5 thefts (2246 then links to 2259), but removes 17-18% of all links
+  (1385->1145, 1189->1017, 2068->1703) and breaks 8 families of label-correct cars on the 1600 clips - too blunt.
+- Candidate "ratio" (no new constant): refuse a join when the scale ratio max/min exceeds 1 + LINKER_RESID_BASE +
+  LINKER_RESID_PER_S * gap (the residual gate's own allowance, in box units). Refuses the 4 thefts at 0700/1100 (2246 at 1600
+  re-links to 2259), removes 5-7% of links (1385->1285, 1189->1139, 2068->1968), and touches 6 families of label-correct
+  cars on the 1600 clips (whether they stay correct needs the pass-2 replay).
+Unproven: the count effect of either candidate (needs the arm: pass-2 replay of the 12 windows + journey labels); whether
+146 (edge exit then a near-edge birth) needs its own rule; what 2259 is.
