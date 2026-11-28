@@ -309,3 +309,24 @@ Unproven: whether the same-movement pairs are doubles or neighbouring queued car
 cars); whether long-lived wandering ids exist in volume. Next: (1) validate wb_doubles pairs against labels (pairs with both
 ids owned by different correct labels = false doubles) and tighten the test; (2) count tracks that live >= 30 s AND travel
 between far-apart regions (id-jump signature), per window, and see if they carry WB + EB-right excess.
+
+## ADDENDUM 11 2026-11-28: twin ids and id jumps do NOT carry the WB over-count - no arm
+Scripts (read-only): pair_validate.py (every counted-track overlap pair, IoU >= 0.3 for >= 10 frames, inside the two labelled
+1600 clips, judged by which labels own the two ids), shadow.py WINDOW [FR=0.5] (a counted track sharing its box with ONE other
+counted track on >= FR of its own frames), idjump.py WINDOW [J=0.6] (a frame step > J box widths, or area x2 with step >= 0.3 w;
+plus tracks living >= 30 s; label judgement on 1600).
+Bad news first: **neither lead is the bulk; no tracking arm.**
+- The Addendum 10 pair test is mostly two real cars. Labelled clips, all movements: 19 pairs = 12 two different labelled cars,
+  2 true doubles (6600/6609, 6731/15492), 5 with an unlabelled id (incl. the known double 6798 on 6780). IoU, duration and
+  size ratio do not separate them. The 75/34/38 pairs of Addendum 10 are NOT doubles.
+- The one separating feature seen: share of the shorter id's life spent on the other box (6798 0.77; every two-car pair <= 0.26).
+  Shadows at 0.5: 18 / 4 / 6 counted events (0700/1100/1600) in all cells; WB 5 / 3 / 5 against WB excess +62 / +43 / +58.
+- Id jumps: 1441 / 1161 / 1679 counted tracks have one, mostly NB-thru (small fast far boxes - physics, not id switches).
+  Labelled clips: jumping tracks 77% correct vs 84% without - too weak. Long-lived (>= 30 s) tracks are queued cars (NB-thru
+  29->27 waiting 40-70 s), labelled correct; 8 of their 9 "phantoms" end after the clip end (exit after the clip, not phantoms).
+  8443/8482 look rare, not a population.
+- What the WB excess is: a steady trickle, WB-right +26 / +20 / +32, WB-thru +18 / +16 / +13, WB-left +16 / +5 / +13; 115-120
+  of 120 minutes within +-2 per cell. Labelled 6 minutes: ours = labels + 1, Mio = labels (2 errors: 6798 double, 6727 wrong
+  origin) - about the window rate, but 2 cases cannot name a class.
+Unproven: what carries the WB trickle. Next options (operator's pick): (a) no labels - WB-right excess by posterior source vs
+SB-right / NB-right rates; (b) labels - a third labelled cam2 1600 clip or a WB-only event audit batch for car-level precision.
