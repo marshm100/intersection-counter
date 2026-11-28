@@ -35,7 +35,7 @@ def main() -> int:
             prec = c["correct"] / judged if judged else float("nan")
             print(f"  {str(k):34} n={sum(c.values()):3}  precision {prec:5.0%}   "
                   f"wrong mvmt {c['wrong_movement']:2}  not intersection {c['not_intersection']:2}  "
-                  f"double {c['double']:2}  unsure {c['unsure']:2}")
+                  f"double {c['double']:2}  theft {c['theft']:2}  unsure {c['unsure']:2}")
         print()
     wrong = [i for i in done if i["answer"]["verdict"] == "wrong_movement"]
     if wrong:

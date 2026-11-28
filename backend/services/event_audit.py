@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 
 from backend.database import get_connection
 
-VERDICTS = ("correct", "wrong_movement", "not_intersection", "double", "unsure")
+VERDICTS = ("correct", "wrong_movement", "not_intersection", "double", "unsure", "theft")  # theft: one id rides two vehicles (wb1, 2026-11-28)
 _ITEM_COLS = ("batch", "camera_id", "video_id", "window", "vehicle_track_id", "stratum",
               "claimed_origin_leg_id", "claimed_dest_leg_id", "claimed_movement",
               "claim_detail", "start_frame", "end_frame", "fps", "track_json")
