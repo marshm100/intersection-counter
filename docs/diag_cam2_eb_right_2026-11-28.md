@@ -255,3 +255,24 @@ Bad news first:
 Next: operator eyes on 16:32:00-16:32:40 at the top corner (3907, 4008, 3952): right turns from Town East, cars leaving
 the corner lot, or a tracker id jump? Only that answer says whether this is a reference question, a lot-driveway rule, or
 a tracking defect. Still pending: the confirming fleet on the promoted sf0 dumps (expect 91.88).
+
+NOTE 2026-11-28 (after Addendum 7): the "pending confirming fleet" is NOT pending - it ran 2026-11-23 20:03 as stem sfdel
+(runs/v2_week1/sfdel_fleet.log: study_* dumps, deleted-collapse code, 11 windows 91.88, every window identical to sf0). The
+only backend change since af16001 is the hand-count router. No re-run. 16:32 cars, tracker rows only: no other track shadows
+3907/3952/4008 while they move (max IoU 0.5 for <1 s), so not a double of a counted car; 3907 and 3952 sit 8-10 s at the
+corner then turn left along the top; 4008 is born on static box 3971 (d 0). The corner (x 470-520, y 120-130) holds boxes static
+12-32 s (3921, 3924, 3971). Operator clip: screenshots/cam2_redebr/corner_163200.mp4 (scripts/diag_cam2_eb_right/corner_clip.py).
+
+## ADDENDUM 8 2026-11-28: operator re-count of 16:32 on the annotated clip; the corner-wait signature does not hold the excess
+Scripts (read-only): corner_clip.py (annotated crop clip), ebr_wait.py WINDOW [R] (every counted 28->29: seconds still from
+birth, born in the top row x 440-640 / y 100-145, split by EB red/green minute; plus the never-moving box population there).
+Bad news first: **still no separable class, so still no arm.**
+- Operator second pass, session cam2_look_163200 (on corner_163200.mp4 with 3907/3952/4008 highlighted): 16:32 = 1 (3878),
+  16:33 = 16, the same as the first pass (1 / 15) and Mio (0 / 15). No press for 3907, 3952, 4008: by eye they are NOT EB rights.
+  The operator gave no further class (lot / id jump / other movement).
+- The "sits at the corner, then turns" signature is not the excess. Events still >= 5 s from birth, red vs green: 1600 38 vs 25
+  (red excess +66), 1100 12 vs 20 (+42), 0700 13 vs 8. Born in the top row AND still >= 5 s: 15 / 5 / 4 red. Median still
+  time is 1.2 s red vs 1.0 s green. Too few in red, and the same shape turns up in green.
+- No parked lot in the tracks: no box in the top row sits still >= 120 s (max 106 / 42 / 51 s). But there is a churn of
+  short still boxes (729 / 317 / 263 never-moving tracks, median life 1-3 s) - something there is re-born over and over.
+Unproven: what 3907/3952/4008 are, and whether the churn of short still boxes feeds the 28->29 excess.
