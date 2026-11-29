@@ -44,3 +44,12 @@ backend/tests/test_ext_entry_yields.py (3). Full suite 1377 passing.
   (ref 6/6/15) - not this rule.
 - NEXT: full fleet, EXT_ENTRY_YIELDS=1 FLEET_STEM=ey2 FLEET_WORKERS=3, against 91.88; grep FAILED; ship on a
   fleet PASS with the operator's go (flip the config default, CLAUDE.md line).
+
+### ARM ey2 FLEET VERDICT 2026-11-29: letter PASS (+0.03), awaiting the operator's go
+- runs/v2_week1/ey2_fleet.log, 0 FAILED. Fleet 91.88 -> 91.91; cam4 mean 92.70 -> 92.80 (0700 86.4 -> 86.7);
+  every other window +0.0. No camera or window worse.
+- Events changed vs sfdel: cam4 12 / 13 / 32; cam1 1600 6, cam2 1100 1, cam3 1; all others 0. The rule fires
+  almost only where a line extension crosses a driveway.
+- cam4's three windows ran in 10-18 s: a pass-2 reuse of the ey2c4 trial DBs (same code, same flags, no backend
+  edit between). Valid reuse, not the tw3 trap. The other 8 windows ran in full (6-48 min).
+- Journey labels: identical, 365 / 419 both, no discordant vehicle. Blind to the arm (no driveway cars labelled).
