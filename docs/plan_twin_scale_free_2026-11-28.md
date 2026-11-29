@@ -1,5 +1,6 @@
 # ARM tw1 — the twin dedup without its pixel distance (2026-11-28)
 
+SUPERSEDED by arm tw2 (docs/plan_twin_contain_2026-11-28.md; its flag TWIN_DEDUP_SCALE_FREE deleted).
 RESULT 2026-11-28: **letter PASS, but the frame sheets say do not ship as built; TWIN_DEDUP_SCALE_FREE stays off pending
 an operator ruling.** Fleet (runs/v2_week1/twone_fleet.log, 3 workers, 0 FAILED, fresh per-stem DBs): 91.88 -> 92.17
 (+0.29); cam2 84.37 -> 84.70, cam4 92.70 -> 93.43, cams 1/3/5 identical; windows cam4 0700 +2.2, cam2 0700 +1.0, the rest

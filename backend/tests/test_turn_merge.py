@@ -144,17 +144,17 @@ class TestTwinTrackDedup:
         return np.array(out, dtype=np.float32)
 
     def test_near_field_sub_box(self, tmp_path, monkeypatch):
-        # arm tw1: a near pickup (w250) and a box on its cab (w130) 60 px off
-        # centre, IoU ~0.4. The 35 px pixel test keeps both; scale-free drops one.
+        # arm tw2: a near pickup (w250) and a box on its cab (w130) 60 px off
+        # centre, IoU ~0.4. The 35 px pixel test keeps both; containment (cab inside the pickup) drops one.
         import backend.config as cfg
         from backend.services.turn_merge import twin_track_dedup
         tr = {1.0: [(f, 200.0 + f, 300.0) for f in range(0, 100)],
               2.0: [(f, 260.0 + f, 290.0) for f in range(10, 90)]}
         rows = self._big(tr, {1.0: 250.0, 2.0: 130.0}, {1.0: 150.0, 2.0: 110.0})
         ev = [(10, 2, 1, 0, 100), (11, 2, 2, 10, 90)]
-        monkeypatch.setattr(cfg, "TWIN_DEDUP_SCALE_FREE", False)
+        monkeypatch.setattr(cfg, "TWIN_DEDUP_CONTAIN", False)
         assert twin_track_dedup(self._db(tmp_path, ev), 2, rows, 25.0)["twin_rejected"] == 0
-        monkeypatch.setattr(cfg, "TWIN_DEDUP_SCALE_FREE", True)
+        monkeypatch.setattr(cfg, "TWIN_DEDUP_CONTAIN", True)
         (tmp_path / "twin.db").unlink()
         assert twin_track_dedup(self._db(tmp_path, ev), 2, rows, 25.0)["twin_rejected"] == 1
 
@@ -162,10 +162,23 @@ class TestTwinTrackDedup:
         # two near cars one behind the other, boxes not overlapping: kept either way
         import backend.config as cfg
         from backend.services.turn_merge import twin_track_dedup
-        monkeypatch.setattr(cfg, "TWIN_DEDUP_SCALE_FREE", True)
+        monkeypatch.setattr(cfg, "TWIN_DEDUP_CONTAIN", True)
         tr = {1.0: [(f, 200.0 + f, 300.0) for f in range(0, 100)],
               2.0: [(f, 460.0 + f, 300.0) for f in range(10, 90)]}
         rows = self._big(tr, {1.0: 250.0, 2.0: 250.0}, {1.0: 150.0, 2.0: 150.0})
+        db = self._db(tmp_path, [(10, 2, 1, 0, 100), (11, 2, 2, 10, 90)])
+        assert twin_track_dedup(db, 2, rows, 25.0)["twin_rejected"] == 0
+
+    def test_perspective_queue_pair_kept_contain(self, tmp_path, monkeypatch):
+        # arm tw2: two queued cars overlapping in perspective, 60 px apart,
+        # IoU 0.25 (passes the IoU test) but only 0.4 of either box inside the
+        # other -> two vehicles, both kept
+        import backend.config as cfg
+        from backend.services.turn_merge import twin_track_dedup
+        monkeypatch.setattr(cfg, "TWIN_DEDUP_CONTAIN", True)
+        tr = {1.0: [(f, 200.0 + f, 300.0) for f in range(0, 100)],
+              2.0: [(f, 260.0 + f, 300.0) for f in range(10, 90)]}
+        rows = self._big(tr, {1.0: 100.0, 2.0: 100.0}, {1.0: 60.0, 2.0: 60.0})
         db = self._db(tmp_path, [(10, 2, 1, 0, 100), (11, 2, 2, 10, 90)])
         assert twin_track_dedup(db, 2, rows, 25.0)["twin_rejected"] == 0
 
