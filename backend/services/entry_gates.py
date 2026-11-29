@@ -788,7 +788,12 @@ def classify_pair(track_l, track_r, gates, fps, lanes=None):
             # on its line's extension and this one is on a drawn line
             if (EXT_ENTRY_YIELDS and c[1] != origin[1]
                     and not _on_drawn(origin, gates) and _on_drawn(c, gates)):
-                origin = c
+                # the drawn line names the LEG; the entry MOMENT stays the
+                # extension crossing, where the car was driving in. A
+                # driveway car creeps over the drawn line from its wait at
+                # the mouth, and the motion-qualified-evidence veto would
+                # read that creep as queue jitter and drop the origin.
+                origin = (origin[0], c[1], c[2], c[3])
             continue
         if grazed is not None:
             # after a graze only a real exit over ANOTHER leg (not the

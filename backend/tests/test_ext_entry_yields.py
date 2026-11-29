@@ -51,6 +51,14 @@ def test_extension_origin_yields_to_the_drawn_entry(monkeypatch):
     assert (o, d, tag) == (3, 2, "full") and fo < fd
 
 
+def test_yielded_origin_keeps_the_extension_moment(monkeypatch):
+    monkeypatch.setattr(cfg, "EXT_ENTRY_YIELDS", False)
+    _o, _d, fo_off, *_r = _run(DRIVEWAY)
+    monkeypatch.setattr(cfg, "EXT_ENTRY_YIELDS", True)
+    o, _d, fo_on, _fd, op, *_r = _run(DRIVEWAY)
+    assert o == 3 and fo_on == fo_off and abs(op[0] - 400.0) < 20
+
+
 def test_drawn_origin_never_yields(monkeypatch):
     monkeypatch.setattr(cfg, "EXT_ENTRY_YIELDS", True)
     o, *_rest = _run(SB_LIKE)

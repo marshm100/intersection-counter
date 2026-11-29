@@ -28,3 +28,19 @@ backend/tests/test_ext_entry_yields.py (3). Full suite 1377 passing.
 2. Find why 1451 does not qualify (is its driveway crossing on the extension, or refused by the corner pair?).
 3. Re-run cam4 0700, then 1100 / 1600 (EB ref 26 / 44). Then the full fleet (FLEET_STEM=ey2, never two fleets at
    once, never edit backend/ while one runs) against 91.88.
+
+## ARM ey2 (refined) — cam4 three-window trial 2026-11-29: +0.10, none worse
+- The ey1 "damaged NB lefts" 1658 / 3843 / 4329 / 4814 were NOT NB lefts: their tracks run parking lot (x 34-67)
+  -> N exit (x 570-626), i.e. EB lefts the shipped default mis-booked as S->W (S extension in, W wobble out).
+  ey1 classified all four 34->33 on the dump, but in the pipeline MOTION_QUALIFIED_EVIDENCE dropped the yielded
+  origin of three: the car CREEPS over the W line from its wait at the driveway mouth (exit_only -> rescued as NB thru).
+- Refinement (no constant): the yielded origin keeps the EXTENSION crossing's frame (the moment the car drove in);
+  the drawn line names the leg and position. Same-leg W wobbles are still refused by the u-turn lane-shift test
+  (position is the drawn crossing). Test test_yielded_origin_keeps_the_extension_moment; suite 1378 passing.
+- 1451 (judged EB left) is a corner-pair problem, not this rule's: the car straddles the W line for 38 s, its two
+  bottom corners cross 38 s apart, so pair_crossings refuses the crossing. Left alone.
+- Trial (FLEET_STEM=ey2c4, runs/v2_week1/ey2c4_cam4.log, no FAILED): 0700 86.4 -> 86.7, 1100 93.6 -> 93.6,
+  1600 98.1 -> 98.1. EB left 0700 0 -> 11 (ref 15), 1100 14 (ref 20), 1600 39 (ref 29). EB right still 1/1/4
+  (ref 6/6/15) - not this rule.
+- NEXT: full fleet, EXT_ENTRY_YIELDS=1 FLEET_STEM=ey2 FLEET_WORKERS=3, against 91.88; grep FAILED; ship on a
+  fleet PASS with the operator's go (flip the config default, CLAUDE.md line).

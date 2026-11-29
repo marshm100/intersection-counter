@@ -1,0 +1,55 @@
+# SCOPE — one box per rig (towed trailers counted twice) (2026-11-29)
+
+Task #2 of the 2026-11-29 handoff. Read-only scoping; nothing built, no labels asked for yet.
+
+## Bad news first
+- **A fine-tune from yolo26s_ft2 would not test the trailer fix on the cameras that have the problem.** The
+  production detections are a per-camera mix (plan_basis "ITEM 4"): cam1/cam2 yolo26l @ 1280, cam3 yolo26s_ft2
+  @ 640, cam4/cam5 stock yolo26s @ 960. A model trained from ft2 swaps cam4's and cam2's whole detector, and both
+  times that was tried it failed the fleet for reasons unrelated to trailers (arm d4, ft2 @ 640 everywhere: cam1
+  0700 91.0 -> 66.7; arm p1, pseudo-labelled ft2 @ 1280: fleet -1.77, phantoms 30 -> 51). A trailer gain would be
+  buried under the detector swap.
+- **The existing 594 human-labelled frames do not settle what a rig looks like.** The v2 taxonomy says
+  "pickup+trailer stays class 0" but not whether that is one box or two. Unchecked; a detector route must check
+  it first (a two-box rig label teaches the bug).
+- **The verifier embedding is not a trailer detector.** scripts/diag_rig/trailer_nn.py, cam4 0700, seeded with
+  the 5 trailers judged on video (3186, 3301, 6268, 6358, 6593): leave-one-out ranks 174 / 316 / 1273 / 1582 /
+  2992 of 4912 counted tracks. Trailers differ (enclosed, utility, flatbed, dump), and an identity embedding
+  does not group them by kind.
+- Volume is small and unmeasured beyond one window: ~5 trailers in 19 sampled minutes of cam4 0700, so roughly
+  30 per direction per 2 h. Expected effect: a quarter to a third of cam4 0700's thru excess; unknown elsewhere.
+
+## What the dumps can supply (measured)
+- Candidate mining works as a RANKER: the verifier top 40 on cam4 0700 held about 5 new trailers (4320, 3429,
+  4679, 5210, maybe 6248) plus the seed 6593, about 13% against a base rate near 1% (screenshots/
+  rig_nn_cam4_study_0700.png).
+- The lockstep pair filter (scripts/diag_cam4_0700/trailer_count.py) fires 475 times on cam4 0700, mostly close
+  followers. Its rear members ranked by verifier similarity should beat either alone. Not measured yet.
+- Every window has per-box verifier embeddings (study_*.ver1) and dumps, so labels can be yes/no on candidate
+  crops, with the box label derived automatically (the union of the tow box and the trailer box).
+
+## How many examples
+- A crop classifier or detector head learning a NEW concept usually needs a few hundred instances. For
+  reference, 347 articulated instances took FM 51 articulated recall from 22 to 56 of 102 (ft2 retrain).
+- A towed trailer is seen for 2-10 s, so one trailer track gives 20-100 boxes, but they are highly correlated.
+  Plan on TRACKS: about 100-150 trailer tracks, spread over cam2 and cam4 (and a few on cam1/cam5), and held out
+  by window.
+- Supply: about 60 per window on cam4 0700 by the sampled rate, so cam4's three windows plus cam2's three should
+  hold enough. At about 13% precision, 100-150 positives means judging about 800-1,000 candidates as yes/no crops,
+  roughly 30-45 min of operator time at 2-3 s a crop. Active ranking (re-seed with each batch's yeses) should cut
+  that, which is unproven.
+
+## Routes, recommended first
+1. **Trailer box classifier ahead of the tracker (detector-agnostic).** Train a small crop classifier ("towed
+   trailer / not") on the judged crops; at pass 1, a box classified trailer that sits directly behind another box
+   is dropped before tracking (or merged into the tow box). It works on every camera's detector as is, so the
+   arm tests only the trailer change. Cost: mining (mine), ~30-45 min yes/no (operator), training (minutes on
+   the GPU), a pass-1 regen of the affected windows, then the fleet.
+2. **Detector fine-tune with union-box rig labels.** Needs one fine-tune per production model (yolo26s for
+   cam4/5, yolo26l for cam1/2), a relabel check of the 594 frames for two-box rigs, and full regen. It is the
+   cleaner end state but it reopens the one-default detector question, which item 4 left unresolved. Not now.
+3. Count-side merges: ruled out (operator, fix tracking not counts; LESSONS twin lines).
+
+## Next step if the operator says go (route 1)
+I build the candidate sheets (lockstep rear members, ranked by verifier similarity, cam2 and cam4 windows) as a
+yes/no page, about 300 crops for the first batch. Nothing is asked for before that go.
