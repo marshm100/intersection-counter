@@ -502,6 +502,34 @@ CREATE TABLE IF NOT EXISTS audit_answers (
 
 SCHEMA = SCHEMA + AUDIT_SCHEMA
 
+# THE RIG PAGE (2026-11-29, Task #2 one box per rig): pairs of counted tracks in
+# lockstep; the operator judges whether the rear one is a towed trailer. The
+# answers train the trailer-crop classifier. Dev-validation only.
+RIG_SCHEMA = """
+CREATE TABLE IF NOT EXISTS rig_items (
+    item_id     INTEGER PRIMARY KEY AUTOINCREMENT,
+    batch       TEXT    NOT NULL,
+    camera_id   INTEGER NOT NULL,
+    video_id    INTEGER NOT NULL,
+    window      TEXT    NOT NULL,
+    front_tid   INTEGER NOT NULL,
+    rear_tid    INTEGER NOT NULL,
+    frame       INTEGER NOT NULL,
+    score       REAL    NOT NULL,
+    image_path  TEXT    NOT NULL DEFAULT '',
+    created_at  TEXT    NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS rig_answers (
+    answer_id   INTEGER PRIMARY KEY AUTOINCREMENT,
+    item_id     INTEGER NOT NULL,
+    verdict     TEXT    NOT NULL,
+    created_at  TEXT    NOT NULL
+);
+"""
+
+SCHEMA = SCHEMA + RIG_SCHEMA
+
 # Indexes are kept out of SCHEMA because they reference columns added by the
 # migration pass below; on legacy DBs the columns don't exist yet at the time
 # SCHEMA runs, so the indexes have to be created AFTER migrations.

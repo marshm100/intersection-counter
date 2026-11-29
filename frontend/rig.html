@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rig check — is the red box a towed trailer?</title>
+<style>
+  body { font: 15px/1.4 system-ui, sans-serif; margin: 0; background: #1c1c1e; color: #eee; }
+  header { padding: 10px 16px; background: #2c2c2e; display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+  header b { color: #fff; }
+  #bar { flex: 1; min-width: 160px; height: 8px; background: #444; border-radius: 4px; overflow: hidden; }
+  #bar div { height: 100%; background: #30d158; width: 0; }
+  main { padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  #img { max-width: 96vw; max-height: 60vh; border: 1px solid #555; background: #000; }
+  .btns { display: flex; gap: 12px; }
+  button { font: inherit; padding: 10px 22px; border-radius: 8px; border: 0; cursor: pointer; color: #fff; }
+  .t { background: #d70015; } .v { background: #0a84ff; } .u { background: #636366; } .nav { background: #3a3a3c; }
+  .key { opacity: .7; font-size: 12px; }
+  #meta { color: #aaa; font-size: 13px; }
+  #verdict { font-weight: 600; min-height: 1.4em; }
+  .help { max-width: 760px; color: #ccc; font-size: 14px; }
+  #done { display: none; font-size: 18px; color: #30d158; }
+</style>
+</head>
+<body>
+<header>
+  <b>Rig check</b>
+  <span>batch <select id="batch"></select></span>
+  <span id="count"></span>
+  <div id="bar"><div></div></div>
+  <label><input type="checkbox" id="skipdone" checked> skip answered</label>
+</header>
+<main>
+  <div class="help">Two moments of the same pair. <span style="color:#30d158">Green</span> = the vehicle in front,
+    <span style="color:#ff453a">red</span> = the box behind it. Is the <b>red box a towed trailer</b> (pulled by the
+    green one: utility, enclosed, boat, flatbed, equipment) or <b>a vehicle of its own</b> (a car or truck following
+    closely, side by side)? A semi's trailer counts as trailer too. Use Unsure when you cannot tell.</div>
+  <img id="img" alt="">
+  <div id="verdict"></div>
+  <div class="btns">
+    <button class="nav" id="prev">&larr; Back <span class="key">(&larr;)</span></button>
+    <button class="t" data-v="trailer">Trailer <span class="key">(T)</span></button>
+    <button class="v" data-v="vehicle">Own vehicle <span class="key">(V)</span></button>
+    <button class="u" data-v="unsure">Unsure <span class="key">(U)</span></button>
+    <button class="nav" id="next">Skip &rarr; <span class="key">(&rarr;)</span></button>
+  </div>
+  <div id="meta"></div>
+  <div id="done">All items in this batch are answered. Thank you.</div>
+</main>
+<script>
+const params = new URLSearchParams(location.search);
+const PROJ = params.get('project') || '97a7849a';
+const API = `/api/projects/${PROJ}/rig-items`;
+let items = [], idx = 0;
+
+async function load(batch) {
+  const r = await fetch(API + (batch ? `?batch=${encodeURIComponent(batch)}` : ''));
+  const j = await r.json();
+  items = j.items;
+  const sel = document.getElementById('batch');
+  if (!sel.options.length) {
+    const all = await (await fetch(API)).json();
+    const batches = [...new Set(all.items.map(i => i.batch))];
+    for (const b of batches) sel.add(new Option(b, b));
+    sel.value = batch || batches[batches.length - 1] || '';
+    if (!batch && sel.value) return load(sel.value);
+  }
+  idx = firstOpen(0, 1);
+  if (idx < 0) idx = 0;
+  show();
+}
+
+function firstOpen(from, step) {
+  for (let i = from; i >= 0 && i < items.length; i += step)
+    if (!items[i].verdict) return i;
+  return -1;
+}
+
+function show() {
+  const n = items.length, done = items.filter(i => i.verdict).length;
+  document.getElementById('count').textContent = `${done} / ${n} answered`;
+  document.querySelector('#bar div').style.width = n ? (100 * done / n) + '%' : '0';
+  document.getElementById('done').style.display = n && done === n ? 'block' : 'none';
+  const it = items[idx];
+  if (!it) return;
+  document.getElementById('img').src = `${API}/${it.item_id}/image`;
+  document.getElementById('verdict').textContent = it.verdict ? `answered: ${it.verdict}` : '';
+  document.getElementById('meta').textContent =
+    `item ${it.item_id} (${idx + 1} of ${n}) · cam${it.camera_id} ${it.window} · front ${it.front_tid} · rear ${it.rear_tid}`;
+}
+
+function move(step) {
+  const skip = document.getElementById('skipdone').checked;
+  let j = idx + step;
+  if (skip && step > 0) { const k = firstOpen(j, 1); if (k >= 0) j = k; }
+  if (j >= 0 && j < items.length) { idx = j; show(); }
+}
+
+async function answer(v) {
+  const it = items[idx];
+  if (!it) return;
+  const r = await fetch(`${API}/${it.item_id}/answer`, {
+    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({verdict: v})});
+  if (!r.ok) { alert('Saving failed: ' + r.status); return; }
+  it.verdict = v;
+  move(1);
+  show();
+}
+
+document.querySelectorAll('button[data-v]').forEach(b => b.onclick = () => answer(b.dataset.v));
+document.getElementById('prev').onclick = () => { if (idx > 0) { idx--; show(); } };
+document.getElementById('next').onclick = () => move(1);
+document.getElementById('batch').onchange = e => load(e.target.value);
+document.addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if (k === 't') answer('trailer');
+  else if (k === 'v') answer('vehicle');
+  else if (k === 'u') answer('unsure');
+  else if (e.key === 'ArrowLeft') { if (idx > 0) { idx--; show(); } }
+  else if (e.key === 'ArrowRight') move(1);
+});
+load(params.get('batch'));
+</script>
+</body>
+</html>

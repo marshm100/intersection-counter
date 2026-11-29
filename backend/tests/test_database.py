@@ -46,10 +46,13 @@ def test_create_database():
     assert 'journey_labels' in tables
     assert 'audit_items' in tables           # the event audit (2026-10-01)
     assert 'audit_answers' in tables
-    assert len(tables) == 23   # +review_log (R0 instrument v2, 2026-08-24),
+    assert 'rig_items' in tables             # the rig page (2026-11-29)
+    assert 'rig_answers' in tables
+    assert len(tables) == 25   # +review_log (R0 instrument v2, 2026-08-24),
                                # +track_fates (the fate ledger, 2026-09-20),
                                # +journey_clips / journey_labels (2026-09-30),
-                               # +audit_items / audit_answers (2026-10-01)
+                               # +audit_items / audit_answers (2026-10-01),
+                               # +rig_items / rig_answers (2026-11-29)
 
 def test_wal_mode():
     conn = get_connection(TEST_PROJECT)

@@ -53,3 +53,16 @@ Task #2 of the 2026-11-29 handoff. Read-only scoping; nothing built, no labels a
 ## Next step if the operator says go (route 1)
 I build the candidate sheets (lockstep rear members, ranked by verifier similarity, cam2 and cam4 windows) as a
 yes/no page, about 300 crops for the first batch. Nothing is asked for before that go.
+
+## BUILT 2026-11-29 (operator go on route 1): the rig page, batch rig1
+- scripts/diag_rig/mine_candidates.py BATCH [PER] [--dry]: per window (cam4 and cam2, 0700 / 1100 / 1600, on the
+  ey2 default DBs) the lockstep pairs (233-569 per window), the REAR member ranked by verifier similarity to the 5
+  seeds; top 50 per window -> 300 rig_items with a two-frame crop (front green, rear red) under
+  data/projects/97a7849a/rig_labels/rig1/.
+- Page /static/rig.html (T = trailer, V = own vehicle, U = unsure, arrows to move; resumes where left off).
+  Tables rig_items / rig_answers (backend/database.py RIG_SCHEMA), backend/services/rig_labels.py,
+  backend/routers/rig.py, tests backend/tests/test_rig_labels.py. Suite 1381 passing.
+- Precision, eyeballed on the first 24 of cam4 0700 (screenshots/rig1_cam4_0700_first24.png): about 9-10 trailers,
+  roughly 40% - pairing plus ranking beats ranking alone (13%). Unproven on cam2 and lower in each window's tail.
+- NEXT after the answers: count trailers per window; train the crop classifier (rear-box crops, held out by
+  window); re-seed and mine batch rig2 if positives are under ~100.
