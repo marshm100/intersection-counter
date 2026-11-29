@@ -66,3 +66,17 @@ yes/no page, about 300 crops for the first batch. Nothing is asked for before th
   roughly 40% - pairing plus ranking beats ranking alone (13%). Unproven on cam2 and lower in each window's tail.
 - NEXT after the answers: count trailers per window; train the crop classifier (rear-box crops, held out by
   window); re-seed and mine batch rig2 if positives are under ~100.
+
+## rig1 ANSWERED 2026-11-29 (operator, 300 / 300): 70 trailer, 223 own vehicle, 7 unsure (23% trailer)
+| window | trailer | vehicle | unsure |
+|---|---|---|---|
+| cam2 0700 | 12 | 37 | 1 |
+| cam2 1100 | 16 | 30 | 4 |
+| cam2 1600 | 8 | 42 | 0 |
+| cam4 0700 | 18 | 30 | 2 |
+| cam4 1100 | 15 | 35 | 0 |
+| cam4 1600 | 1 | 49 | 0 |
+- 70 is under the ~100 target, so mine batch rig2 (re-seeded with these 70) before training.
+- cam4 1600 has 1 trailer in 50. Either PM-peak trailer traffic is genuinely rare there, or the 1600 lockstep pairs are
+  dominated by dense-platoon followers that outrank trailers. Unchecked.
+- The 223 "own vehicle" answers are the hard negatives: close followers that ride in lockstep. Keep them in training.
