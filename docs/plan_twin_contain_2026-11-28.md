@@ -1,6 +1,13 @@
 # ARM tw2 — the twin dedup's distance test made scale-free by containment (2026-11-28)
 
-Built (flag TWIN_DEDUP_CONTAIN + 2 unit tests), NOT scored. Operator GO 2026-11-28 ("Yes, build tw2").
+RESULT 2026-11-28: **FAIL - not shipped, TWIN_DEDUP_CONTAIN stays off.** Fleet (runs/v2_week1/twtwo_fleet.log, 3 workers,
+0 FAILED): 91.88 -> 91.16 (-0.72); camera means cam1 94.70 -> 93.30 and cam4 92.70 -> 91.30 (both over the 1.0 bar), cam2
+-0.97, cam3 -0.30, cam5 +0.30; windows cam4 0700 -2.3, cam2 1600 -1.9, cam4 1600 -1.9, cam1 -1.4, cam5 0700 +1.9. Labels
+identical (0/0 on 419). WHY: vs sfdel it newly rejects 95 but GIVES BACK 484 of today's rejections (cam3 205, cam5 112,
+cam2 99): most twins the shipped 35 px test catches sit under 0.65 containment, and the fleet says catching them is right.
+Containment is a second way IN, not a replacement. NEXT (arm tw3, unbuilt): reject when (centre distance <= 35 px OR
+containment >= 0.65) - keeps every shipped catch, adds only the far-centre near-field twins (~95 events; frame-sheet them).
+Built (flag TWIN_DEDUP_CONTAIN + 2 unit tests). Operator GO 2026-11-28 ("Yes, build tw2").
 Follows arm tw1 (docs/plan_twin_scale_free_2026-11-28.md, letter PASS but a real car in ~1 of 3 new rejections).
 Form: docs/ARM_TEMPLATE.md.
 
