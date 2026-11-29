@@ -135,7 +135,7 @@ TWIN_OVERLAP_FRAC = 0.6   # common span >= this fraction of the shorter life
 TWIN_IOU_MIN = 0.2        # median per-frame box IoU over common frames
                           # (boxes on ONE vehicle overlap; queue neighbors
                           # never do — their IoU is ~0 at any distance)
-TWIN_CONTAIN_MIN = 0.65   # arm tw2 (TWIN_DEDUP_CONTAIN): median share of the
+TWIN_CONTAIN_MIN = 0.65   # arm tw3 (TWIN_DEDUP_CONTAIN, OR the 35 px test): median share of the
                           # smaller box inside the larger. A sub-box of one
                           # vehicle (cab, trailer, half) sits inside the whole
                           # (seen 0.65-1.00); two queued cars overlapping in
@@ -148,8 +148,8 @@ def twin_track_dedup(db: str | Path, camera_id: int, rows, fps) -> dict:
     identity test on the dump rows (tid, frame, cx, cy, bw, bh, ...):
     spans overlap >= TWIN_OVERLAP_FRAC of the shorter track's life,
     median common-frame center distance <= STITCH_STAT_DIST (or, under
-    TWIN_DEDUP_CONTAIN, median share of the smaller box inside the larger
-    >= TWIN_CONTAIN_MIN), median common-frame IoU >= TWIN_IOU_MIN. Write-then-reject (rejected=1,
+    TWIN_DEDUP_CONTAIN - arm tw3 - median share of the smaller box inside
+    the larger >= TWIN_CONTAIN_MIN), median common-frame IoU >= TWIN_IOU_MIN. Write-then-reject (rejected=1,
     reviewable), matching the merge semantics. Movement-agnostic:
     one vehicle is one count regardless of how the twin classified."""
     import numpy as np
@@ -202,7 +202,8 @@ def twin_track_dedup(db: str | Path, camera_id: int, rows, fps) -> dict:
                     continue
                 pi, pj = si[ii], sj[jj]
                 d = np.hypot(pi[:, 2] - pj[:, 2], pi[:, 3] - pj[:, 3])
-                if not TWIN_DEDUP_CONTAIN and np.median(d) > STITCH_STAT_DIST:
+                near = np.median(d) <= STITCH_STAT_DIST
+                if not near and not TWIN_DEDUP_CONTAIN:
                     continue
                 x1 = np.maximum(pi[:, 2] - pi[:, 4] / 2, pj[:, 2] - pj[:, 4] / 2)
                 x2 = np.minimum(pi[:, 2] + pi[:, 4] / 2, pj[:, 2] + pj[:, 4] / 2)
@@ -214,7 +215,9 @@ def twin_track_dedup(db: str | Path, camera_id: int, rows, fps) -> dict:
                 iou = inter / np.maximum(a_i + a_j - inter, 1e-6)
                 if np.median(iou) < TWIN_IOU_MIN:
                     continue
-                if TWIN_DEDUP_CONTAIN and np.median(
+                # arm tw3: a far-centre pair is a twin only if the smaller box
+                # sits inside the larger (containment is a second way in)
+                if not near and np.median(
                         inter / np.maximum(np.minimum(a_i, a_j), 1e-6)) < TWIN_CONTAIN_MIN:
                     continue
                 # one vehicle, two events: the shorter track is the twin

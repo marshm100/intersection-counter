@@ -142,19 +142,17 @@ def flags_fingerprint() -> str:
     flags["__numeric__"] = {k: nums[k] for k in sorted(nums)}
     # BIT AGAIN 2026-09-09: G-SM-1 iteration 2 changed the crossing law
     # in entry_gates.py without moving any flag, and every arm "ran" in
-    # 1 s on the iteration-1 working DBs. The law's SOURCE is part of
-    # what pass 2 obeys, so its digest is part of the fingerprint. A
+    # 1 s on the iteration-1 working DBs. BIT A THIRD TIME 2026-11-28: arm
+    # tw3 changed turn_merge.twin_track_dedup (not one of the three files
+    # then hashed by name) and its fleet "ran" in 3 s on arm tw2's working
+    # DBs. SELF-MAINTAINING now: the source of EVERY backend/services
+    # module and backend/config.py is hashed, not a hand-kept list. A
     # spurious recompute after an unrelated edit is the safe failure.
-    law = Path(__file__).with_name("entry_gates.py").read_bytes()
-    # the tracklet linker's source is part of what pass 2 obeys too
-    linker = Path(__file__).with_name("tracklet_linker.py").read_bytes()
-    # ...and the mouth from motion's (arm mm, 2026-10-14)
-    mm = Path(__file__).with_name("mouth_from_motion.py").read_bytes()
-    blob = json.dumps({"flags": flags,
-                       "entry_gates_sha": hashlib.sha256(law).hexdigest(),
-                       "tracklet_linker_sha": hashlib.sha256(linker).hexdigest(),
-                       "mouth_from_motion_sha": hashlib.sha256(mm).hexdigest()},
-                      sort_keys=True)
+    here = Path(__file__).parent
+    srcs = sorted(here.glob("*.py")) + [here.parent / "config.py"]
+    src_sha = hashlib.sha256(b"".join(
+        q.name.encode() + b"|" + q.read_bytes() for q in srcs)).hexdigest()
+    blob = json.dumps({"flags": flags, "source_sha": src_sha}, sort_keys=True)
     return hashlib.sha256(blob.encode()).hexdigest()
 
 

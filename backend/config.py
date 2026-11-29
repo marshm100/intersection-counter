@@ -610,9 +610,10 @@ NOCROSS_SMALL_FRAC = 0.05
 # identity test in pass-2; write-then-reject.
 COEXISTING_TWIN_DEDUP = _os2.environ.get(
     "COEXISTING_TWIN_DEDUP", "1") in ("1", "true", "on")
-# Arm tw2 (docs/plan_twin_contain_2026-11-28.md): the twin dedup's pixel centre-distance
-# test (STITCH_STAT_DIST 35 px) is replaced by containment - the median share of the
-# smaller box inside the larger >= TWIN_CONTAIN_MIN (turn_merge). A near truck's cab box
+# Arm tw3 (docs/plan_twin_or_contain_2026-11-28.md): the twin dedup's pixel centre-distance
+# test (STITCH_STAT_DIST 35 px) gets a second way in - a pair is also "same place" when the
+# median share of the smaller box inside the larger >= TWIN_CONTAIN_MIN (turn_merge). Arm tw2
+# REPLACED the pixel test with containment and gave back 484 shipped catches (fleet -0.72). A near truck's cab box
 # sits 44-121 px off centre but inside the whole box; two queued cars overlapping in
 # perspective stick out of each other. (Arm tw1, dropping the distance outright, lost a
 # real car in ~1 of 3 new rejections.) OFF = today.

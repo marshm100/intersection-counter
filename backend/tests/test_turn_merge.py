@@ -158,6 +158,23 @@ class TestTwinTrackDedup:
         (tmp_path / "twin.db").unlink()
         assert twin_track_dedup(self._db(tmp_path, ev), 2, rows, 25.0)["twin_rejected"] == 1
 
+    def test_near_low_containment_still_rejected(self, tmp_path, monkeypatch):
+        # arm tw3: a pair the 35 px test catches (same centre, IoU 0.25) but with
+        # containment 0.4 (wide-short box vs narrow-tall) stays rejected with the
+        # flag on - containment is a second way in, not a replacement (tw2 gave
+        # back 484 such catches)
+        import backend.config as cfg
+        from backend.services.turn_merge import twin_track_dedup
+        tr = {1.0: [(f, 200.0 + f, 300.0) for f in range(0, 100)],
+              2.0: [(f, 205.0 + f, 300.0) for f in range(10, 90)]}
+        rows = self._big(tr, {1.0: 100.0, 2.0: 40.0}, {1.0: 40.0, 2.0: 100.0})
+        ev = [(10, 2, 1, 0, 100), (11, 2, 2, 10, 90)]
+        for on in (False, True):
+            monkeypatch.setattr(cfg, "TWIN_DEDUP_CONTAIN", on)
+            if (tmp_path / "twin.db").exists():
+                (tmp_path / "twin.db").unlink()
+            assert twin_track_dedup(self._db(tmp_path, ev), 2, rows, 25.0)["twin_rejected"] == 1
+
     def test_queue_neighbor_kept_scale_free(self, tmp_path, monkeypatch):
         # two near cars one behind the other, boxes not overlapping: kept either way
         import backend.config as cfg
