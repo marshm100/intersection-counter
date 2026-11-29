@@ -1,6 +1,21 @@
 # ARM tw1 — the twin dedup without its pixel distance (2026-11-28)
 
-Built (flag + unit tests), NOT scored. Operator GO 2026-11-28; first run KILLED by Claude Code for low system memory before any window finished (runs/v2_week1/twone_fleet_KILLED_lowmem.log); NOT scored; re-run one fleet at a time. Runs AFTER arm sg1 (never two
+RESULT 2026-11-28: **letter PASS, but the frame sheets say do not ship as built; TWIN_DEDUP_SCALE_FREE stays off pending
+an operator ruling.** Fleet (runs/v2_week1/twone_fleet.log, 3 workers, 0 FAILED, fresh per-stem DBs): 91.88 -> 92.17
+(+0.29); cam2 84.37 -> 84.70, cam4 92.70 -> 93.43, cams 1/3/5 identical; windows cam4 0700 +2.2, cam2 0700 +1.0, the rest
++0.0 - none worse. Labels (eval_journeys sfdel twone): identical car for car, 365/419, 0/0 - blind, as predicted.
+New rejections per window (arm vs sfdel, nothing un-rejected): cam1 8; cam2 38 / 7 / 18 (= the sim's 62); cam3 10;
+cam4 3 / 1 / 10; cam5 7 / 6 / 9; total 117, of which 42 class "car".
+FRAME SHEETS (scripts/diag_cam2_eb_right/twsheet.py, screenshots/tw1_sheets/cam{1,3,4,5}.png, 10 per camera, seed 0;
+cam1 has only 8): one vehicle 20 (trucks + trailers, semis, cab+box, one SUV in two boxes), TWO REAL VEHICLES 12
+(cam1 6264; cam3 38335, 47137, 48864; cam4 1503, 1873, 2058; cam5 1004, 1089, 1395, 2082, 5980), unsure 6. About a
+third of the new rejections off cam2 are real cars, mostly far-field queue pairs (box w 70-105, IoU 0.20-0.27) that
+the 35 px test was protecting. The +2.2 on cam4 0700 comes from 3 rejections, 2 of them seen (220 a flatbed, 5563 a
+trailer rig) and both right.
+Reading: a scale-free test is the right idea - the near-field rigs are real twins - but dropping the distance outright
+over-reaches. Unproven candidate (NOT built): the distance as a fraction of box width (twins seen 0.22-0.36; wrong pairs
+mostly 0.36-0.55, but 38335 0.24 and 48864 0.28 overlap), a scale-free form of the deleted constant.
+Earlier: first run KILLED by Claude Code for low system memory before any window finished (runs/v2_week1/twone_fleet_KILLED_lowmem.log). Runs AFTER arm sg1 (never two
 fleets at once). Acts on docs/diag_cam2_eb_right_2026-11-28.md Addendum 16. Form: docs/ARM_TEMPLATE.md.
 
 ## Bad news and what is unproven (read first)

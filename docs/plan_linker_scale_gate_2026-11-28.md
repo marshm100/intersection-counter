@@ -1,6 +1,12 @@
 # ARM sg1 — the linker's scale gate (2026-11-28)
 
-Built (code + unit tests). Operator GO 2026-11-28. FIRST RUN VOID (runs/v2_week1/sgone_fleet_BROKEN_import.log: 9/11 windows FAILED on an import after backend/ was edited mid-fleet; LESSONS 2026-11-28). Re-run was queued after tw1 but never started (killed for low system memory with tw1); NOT scored.
+RESULT 2026-11-28: **FAIL - not shipped, LINKER_SCALE_GATE stays off.** Re-run (runs/v2_week1/sgone_fleet.log, 3 workers, 0 FAILED,
+fresh per-stem DBs): fleet 91.88 -> 91.37 (-0.51); cam2 mean 84.37 -> 82.80 (-1.57, over the 1.0 bar); cam5 97.10 -> 96.80;
+cams 1/3/4 identical. Windows: cam2 0700 -2.2, 1100 -0.9, 1600 -1.6, cam5 0700 -0.9, the rest +0.0. Labels (eval_journeys
+sfdel sgone): 365 -> 366 of 419, only-ctl 1 (cam3) / only-arm 2 (cam2 1, cam3 1), p = 1.0; phantoms 28 -> 31 (cam3 9 -> 12),
+cam3 31->30 cell 48 -> 53 against truth 39. Reading: refusing the ~5-7 % of cam2 links costs more count accuracy than the
+thefts it stops - the refused joins are mostly real cars, as the bad-news list warned. (Earlier: first run VOID on a
+mid-fleet backend edit, LESSONS 2026-11-28.)
 Acts on docs/diag_cam2_eb_right_2026-11-28.md Addenda 13-15. Form: docs/ARM_TEMPLATE.md.
 
 ## Bad news and what is unproven (read first)
