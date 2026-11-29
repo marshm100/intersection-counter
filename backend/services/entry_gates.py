@@ -731,6 +731,16 @@ def rides_line_after(track, c, gates) -> bool:
             and along >= EXIT_GRAZE_RATIO * max(outward, 0.0))
 
 
+def _on_drawn(c, gates) -> bool:
+    """Crossing c (frame, leg, inward, pos) lies on its gate's DRAWN segment
+    (projection in [0, 1]), not on the GATE_EXTENSION_MARGIN extension."""
+    p1, p2, _inw = gates[c[1]]
+    vx, vy = p2[0] - p1[0], p2[1] - p1[1]
+    L2 = vx * vx + vy * vy or 1.0
+    t = ((c[3][0] - p1[0]) * vx + (c[3][1] - p1[1]) * vy) / L2
+    return 0.0 <= t <= 1.0
+
+
 def classify_pair(track_l, track_r, gates, fps, lanes=None):
     """THE JOURNEY STATE MACHINE (operator rulings 2026-09-09). Both
     bottom-corner tracks [(frame,x,y)...] -> classify()'s exact 7-tuple
@@ -761,7 +771,7 @@ def classify_pair(track_l, track_r, gates, fps, lanes=None):
     track = sorted((f, v[0] / v[2], v[1] / v[2]) for f, v in mid.items())
 
     from backend.config import (BORN_INSIDE_NEAREST_LINE, BORN_INSIDE_VEL_S,
-                                EXIT_GRAZE_SKIP)
+                                EXIT_GRAZE_SKIP, EXT_ENTRY_YIELDS)
     origin = None
     dest = None
     exit_first = None
@@ -774,7 +784,12 @@ def classify_pair(track_l, track_r, gates, fps, lanes=None):
             exit_first = c
             break
         if c[2]:
-            continue                                # inward while OCCUPYING: noise
+            # inward while OCCUPYING: noise - unless the origin was seen only
+            # on its line's extension and this one is on a drawn line
+            if (EXT_ENTRY_YIELDS and c[1] != origin[1]
+                    and not _on_drawn(origin, gates) and _on_drawn(c, gates)):
+                origin = c
+            continue
         if grazed is not None:
             # after a graze only a real exit over ANOTHER leg (not the
             # grazed one, not the origin) replaces it (arm eg1: skipping

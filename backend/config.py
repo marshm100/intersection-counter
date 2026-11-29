@@ -307,6 +307,17 @@ BORN_INSIDE_VEL_S = 1.0
 BORN_AT_MOUTH = _os2.environ.get("BORN_AT_MOUTH", "0") in ("1", "true", "on")
 BORN_AT_MOUTH_WIDTHS = 1.0
 
+# THE EXTENSION ENTRY YIELDS (2026-11-29, cam4 driveway; operator: lines are
+# drawn fine, solve it in software). Gates are pushed out by
+# GATE_EXTENSION_MARGIN at both ends; on cam4 the S line's top end then reaches
+# up across the driveway lane, so a car leaving the parking lot crosses the S
+# EXTENSION first and the state machine took S as its origin (EB left counted
+# as NB thru: Mio EB 91 vs ours 16 over three windows). A vehicle cannot enter
+# the box twice without leaving: when ON, an origin witnessed only on a line's
+# extension (projection outside the drawn segment) yields to a later inward
+# crossing of ANOTHER leg on that leg's DRAWN segment, before any exit. OFF.
+EXT_ENTRY_YIELDS = _os2.environ.get("EXT_ENTRY_YIELDS", "0") in ("1", "true", "on")
+
 # THE GRAZED EXIT (2026-10-02, cam5 N_right phantom; operator: lines are
 # drawn fine, solve it in software). cam5's upper NB through lane runs
 # ALONG the E line and passes above the N line's top end, so through cars

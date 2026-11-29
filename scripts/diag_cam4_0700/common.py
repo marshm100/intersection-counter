@@ -6,7 +6,7 @@ sys.path.insert(0, 'scripts'); sys.path.insert(0, '.')
 import v2_score_dev as S
 import os
 CAM, WIN = 4, os.environ.get('WIN', 'study_0700')
-DB = f'data/projects/97a7849a/_replay_scratch/fleet_20260908/sfdel_cam4_{WIN}.db'
+DB = f"data/projects/97a7849a/_replay_scratch/fleet_20260908/{os.environ.get('STEM', 'sfdel')}_cam4_{WIN}.db"
 site = S.SITES[S.CORRIDOR]
 leg_dir = S.leg_dir_for(S.CORRIDOR, CAM, site)
 mio = S.load_miovision(CAM, site)
