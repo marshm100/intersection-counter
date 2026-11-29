@@ -1,6 +1,6 @@
 # ARM tw3 — the twin dedup's 35 px test OR containment (2026-11-28)
 
-RESULT 2026-11-28: **letter PASS, sheets mixed - NOT shipped, TWIN_DEDUP_CONTAIN stays off pending an operator ruling.**
+RESULT 2026-11-28: **letter PASS, sheets mixed - NOT shipped. Operator ruling 2026-11-29: "Hold, don't ship"; TWIN_DEDUP_CONTAIN stays off.**
 Fleet (runs/v2_week1/twthree_fleet.log, 3 workers, 0 FAILED, fresh DBs 20:42-21:03): 91.88 -> 92.17 (+0.29); cam2 84.37 ->
 84.70, cam4 92.70 -> 93.43, cams 1/3/5 identical; windows cam4 0700 +2.2, cam2 0700 +1.0, the rest +0.0 - none worse. (Same
 numbers as tw1 to the decimal: checked, not a cache hit - tw3's rejections are a strict subset of tw1's and the window
