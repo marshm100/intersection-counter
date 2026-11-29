@@ -39,8 +39,9 @@ SB_LIKE = [(100.0, 400.0), (400.0, 400.0), (400.0, 280.0), (450.0, 280.0),
            (450.0, 400.0), (850.0, 400.0)]
 
 
-def test_default_off_keeps_the_extension_origin():
-    assert cfg.EXT_ENTRY_YIELDS is False
+def test_default_on_and_off_keeps_the_extension_origin(monkeypatch):
+    assert cfg.EXT_ENTRY_YIELDS is True          # shipped 2026-11-29 (arm ey2)
+    monkeypatch.setattr(cfg, "EXT_ENTRY_YIELDS", False)
     o, d, *_rest, tag = _run(DRIVEWAY)
     assert (o, d, tag) == (1, 2, "full")
 
