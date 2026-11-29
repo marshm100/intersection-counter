@@ -53,6 +53,12 @@ class Win:
         self.seg = {int(t): R[s:s + c] for t, s, c in zip(u, st, ct)}
 
     def track_emb(self, t, k=12):
+        out = self.box_embs(t, k)
+        if not out: return None
+        m = np.mean(out, 0); return m / np.linalg.norm(m)
+
+    def box_embs(self, t, k=12):
+        """the verifier embeddings of up to k evenly spaced boxes of track t (each matched to its parquet row)."""
         seg = self.seg[t]; out = []
         for r in seg[np.linspace(0, len(seg) - 1, min(k, len(seg))).astype(int)]:
             ab = self.fidx.get(int(r[1]))
@@ -66,8 +72,7 @@ class Win:
             if iou[j] > 0.5:
                 e = np.asarray(self.emb[a + j], np.float32)
                 if np.linalg.norm(e) > 0: out.append(e)
-        if not out: return None
-        m = np.mean(out, 0); return m / np.linalg.norm(m)
+        return out
 
     def lockstep_pairs(self):
         span = {t: (a[0, 1], a[-1, 1]) for t, a in self.seg.items()}

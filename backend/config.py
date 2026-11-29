@@ -787,6 +787,13 @@ TRACKER_APPEARANCE_VETO = _os.environ.get("TRACKER_APPEARANCE_VETO", "0") == "1"
 TRACKER_APPEARANCE_THRESH = float(_os.environ.get("TRACKER_APPEARANCE_THRESH", "0.482"))
 TRACKER_APPEARANCE_NEAR_W = 2.0
 TRACKER_APPEARANCE_MEM_S = 0.5
+# ONE BOX PER RIG (2026-11-29, Task #2; docs/scope_one_box_per_rig_2026-11-29.md; 0 = off, under test).
+# At pass 1, before tracking, drop a box the trailer classifier (backend/services/rig_trailer.py, a logistic
+# regression on the box's car-verifier embedding trained on the operator's rig-page answers by
+# scripts/diag_rig/train_trailer.py) calls a towed trailer when it sits directly behind a box it does not.
+# The model file carries its threshold and adjacency gap. Needs the .ver1 sidecar; pass 1 from cache only.
+RIG_TRAILER_DROP = _os.environ.get("RIG_TRAILER_DROP", "0") == "1"
+RIG_TRAILER_MODEL = _os.environ.get("RIG_TRAILER_MODEL", "models/rig_trailer.npz")
 # RETIRE THE TWIN (2026-10-11, arm dt1; docs/plan_basis_2026-09-11.md "ARM dt1 DECLARED"; 0 = off).
 # Two confirmed tracks that both took a box this frame, the smaller box at least CONTAIN inside the
 # larger and IoU >= IOU, for FRAMES consecutive frames, are two ids on one car (measurement rd1: the

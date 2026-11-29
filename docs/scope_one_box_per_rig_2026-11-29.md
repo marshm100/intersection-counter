@@ -100,3 +100,30 @@ yes/no page, about 300 crops for the first batch. Nothing is asked for before th
   WITHIN the lockstep-pair population, on windows it never saw. It is a track-level score on candidates already
   pre-filtered by pairing; the pass-1 rule needs a per-BOX score on every box behind another box, which is untested.
   rig2's precision will also be the first test on cams 1/3/5.
+
+## BUILT 2026-11-29 (operator: "Yes, build it"): the pass-1 rule, flag OFF, and the trainer; NO model shipped
+- Bad news first: **one box at a time, the verifier-embedding classifier is not precise enough to drive the rule.**
+  scripts/diag_rig/train_trailer.py on rig1 (580 tracks, 16,277 boxes, 1,854 trailer boxes; up to 30 boxes per rear
+  AND front track, the fronts as negatives because a tow called trailer would drop the pickup), logistic regression,
+  held out by window, pooled:
+  | box threshold | precision | recall | front (tow) boxes called trailer, of 8,213 |
+  |---|---|---|---|
+  | 0.50 | 0.32 | 0.73 | 1,254 |
+  | 0.80 | 0.51 | 0.48 | 342 |
+  | 0.90 | 0.64 | 0.36 | 155 |
+  | 0.95 | 0.73 | 0.25 | 64 |
+  | 0.98 | 0.82 | 0.12 | 19 |
+  No threshold reaches 0.95. The track-level AUC 0.86-0.99 (rig2 MINED above) came from averaging a track's boxes;
+  a single box is noisy. These denominators are the candidate pairs only; at pass 1 every adjacent box is exposed,
+  so production precision would be lower still. No models/rig_trailer.npz saved; the flag cannot be turned on yet.
+- Built anyway (the operator's go, and it is the same for any classifier that emits a box probability):
+  backend/services/rig_trailer.py (TrailerModel, save/load, drop_trailer_boxes: drop a box with p >= thresh whose
+  IoU < 0.2 and edge gap <= GAP box sizes to a box with p < thresh; boxes without an embedding never drop and never
+  tow), config RIG_TRAILER_DROP (default OFF) / RIG_TRAILER_MODEL, wired in two_pass.run_pass1 after the pre-track
+  NMS; the recipe key rig_trailer (model sha, thresh, gap) is in PASS1_RESUME_KEYS; meta rig_dropped counts drops.
+  From cache only (needs the .ver1 sidecar). tests backend/tests/test_rig_trailer.py (11, one end to end through
+  run_pass1). Suite 1392 passing.
+- Next, in order: (1) rig2's answers roughly double the positives; re-run train_trailer.py --dry. (2) If the box
+  curve is still short of the bar, the planned crop classifier on pixels (a small CNN on the rear-box crops) is the
+  next feature, not more embedding tuning. (3) A per-track decision (mean box probability, which ranks well) is a
+  different route: it acts after tracking, so it needs the operator's ruling against "fix tracking, not counts".

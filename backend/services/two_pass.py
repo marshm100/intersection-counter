@@ -559,6 +559,16 @@ def _cfg_recovery_guard():
             "reverse_jump": float(getattr(c, "TRACKER_RECOVERY_REVERSE_JUMP", 0.15))}
 
 
+def _cfg_rig_trailer():
+    """One box per rig as a recipe value (None when off): the model file's hash, threshold and gap."""
+    from backend import config as c
+    if not getattr(c, "RIG_TRAILER_DROP", False):
+        return None
+    from backend.services.rig_trailer import load_model
+    m = load_model(c.RIG_TRAILER_MODEL)
+    return {"model_sha": m.name, "thresh": round(m.thresh, 4), "gap": round(m.gap, 4)}
+
+
 def _cfg_confirm_by_position():
     from backend.config import TRACKER_CONFIRM_BY_POSITION
     return TRACKER_CONFIRM_BY_POSITION
@@ -600,11 +610,11 @@ PASS1_RESUME_KEYS = ("format", "frames", "backend", "nms_iou",
                      "lost_buffer", "emergence_guard",
                      "fuse_score", "position_recovery", "recovery_min_iou",
                      "recovery_guard", "kf_vel_std", "confirm_by_position", "edge_exit",
-                     "dup_box_iou", "stack_iou", "weak_birth", "recovery_geom")
+                     "dup_box_iou", "stack_iou", "weak_birth", "recovery_geom", "rig_trailer")
 # Keys added after dumps already existed on disk. A dump written before a key
 # existed was built at the then-defaults, so its ABSENCE is not a mismatch;
 # a present-but-different value still is.
-PASS1_RESUME_KEYS_ADDED = ("recovery_geom",)
+PASS1_RESUME_KEYS_ADDED = ("recovery_geom", "rig_trailer")
 
 
 def _tracks_from_rows(rows: np.ndarray) -> dict:
@@ -1099,7 +1109,15 @@ def run_pass1(project_id: str, camera_id: int, *, variant: str,
         "recovery_geom": (_cfg_recovery_geom()
                           if tracker_backend == "bytetrack" and _cfg_position_recovery()
                           else None),
+        "rig_trailer": _cfg_rig_trailer(),
     }
+    rig_model = None
+    if meta["rig_trailer"] is not None:
+        from backend import config as _c
+        from backend.services.rig_trailer import load_model
+        rig_model = load_model(_c.RIG_TRAILER_MODEL)
+        if not cache_exists(pq):
+            raise ValueError("RIG_TRAILER_DROP needs the detection cache and its .ver1 sidecar (pass 1 from cache only)")
     out.mkdir(parents=True, exist_ok=True)
     warm_frames = int(PASS1_SEAM_WARMUP_SECONDS * fps)
 
@@ -1157,6 +1175,11 @@ def run_pass1(project_id: str, camera_id: int, *, variant: str,
     def _step(fidx: int, dets: list, write: bool = True) -> None:
         if nms_iou is not None and len(dets) > 1:
             dets = _class_agnostic_nms(dets, float(nms_iou))
+        if rig_model is not None:
+            from backend.services.rig_trailer import drop_trailer_boxes
+            dets, n_rig = drop_trailer_boxes(dets, rig_model)
+            if write:
+                state["rig_dropped"] = state.get("rig_dropped", 0) + n_rig
         if buf != 1.0 and dets:
             inflated = []
             for d in dets:
@@ -1219,6 +1242,8 @@ def run_pass1(project_id: str, camera_id: int, *, variant: str,
     ev = getattr(getattr(be, "bot", None), "emergence_vetoes", None)
     if ev is not None:
         meta["emergence_vetoes"] = int(ev)
+    if rig_model is not None:
+        meta["rig_dropped"] = int(state.get("rig_dropped", 0))     # boxes dropped by this run (a resume counts its part)
     # Weak-box birth back-fill joins the dump.
     if state.get("bf_on") and state["mm"] is not None:
         _save_backfill(out, state["bf"])
@@ -1305,7 +1330,8 @@ def _pass1_from_cache(pq, out, meta, start_frame, end_frame, warm_frames,
         loop_start = max(start_frame, resume_from - warm_frames)
 
     from backend import config as _c
-    embs = _appearance_embeddings(pq) if getattr(_c, "TRACKER_APPEARANCE_VETO", False) else None
+    embs = (_appearance_embeddings(pq) if getattr(_c, "TRACKER_APPEARANCE_VETO", False)
+            or meta.get("rig_trailer") is not None else None)
     reader_iter = DetectionCacheReader(pq).iter_frames(with_rows=embs is not None)
     nxt = next(reader_iter, None)
     done = 0
