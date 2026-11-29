@@ -80,3 +80,23 @@ yes/no page, about 300 crops for the first batch. Nothing is asked for before th
 - cam4 1600 has 1 trailer in 50. Either PM-peak trailer traffic is genuinely rare there, or the 1600 lockstep pairs are
   dominated by dense-platoon followers that outrank trailers. Unchecked.
 - The 223 "own vehicle" answers are the hard negatives: close followers that ride in lockstep. Keep them in training.
+
+## rig2 MINED 2026-11-29: 308 items, 28 per window over 11 windows (cams 1-5), awaiting answers
+- Re-seeded from rig1's answers: `SEED_BATCH=rig1 WINDOWS=1:study_1600,2:...,5:study_1600 mine_candidates.py rig2 28`.
+  Every rear track judged in rig1 is skipped. cam1 1600, cam3 0600 and cam5 x3 are new, so they are held-out windows
+  for the classifier.
+- Ranker changed from the seed mean to a logistic regression on the rear-track verifier embedding (mean of up to 12
+  boxes), fitted on rig1's 70 trailer vs 223 own-vehicle answers. Checked on rig1 first, held out by window
+  (fit on five windows, score the sixth; scratch rank_check.py), on the lockstep candidates only:
+  | window | trailers | AUC old seed | AUC trailer mean | AUC logreg | P@10 old / mean / logreg |
+  |---|---|---|---|---|---|
+  | cam2 0700 | 12/49 | 0.92 | 0.94 | 0.99 | 0.6 / 0.9 / 1.0 |
+  | cam2 1100 | 16/46 | 0.68 | 0.72 | 0.86 | 0.7 / 0.7 / 1.0 |
+  | cam2 1600 | 8/50 | 0.71 | 0.87 | 0.95 | 0.4 / 0.5 / 0.6 |
+  | cam4 0700 | 18/48 | 0.47 | 0.85 | 0.91 | 0.5 / 0.8 / 0.9 |
+  | cam4 1100 | 15/50 | 0.56 | 0.73 | 0.93 | 0.3 / 0.4 / 0.8 |
+  | cam4 1600 | 1/50 | 0.67 | 0.67 | 0.65 | 0 / 0 / 0 |
+- What this does and does not show: the verifier embedding of a whole track separates trailers from close followers
+  WITHIN the lockstep-pair population, on windows it never saw. It is a track-level score on candidates already
+  pre-filtered by pairing; the pass-1 rule needs a per-BOX score on every box behind another box, which is untested.
+  rig2's precision will also be the first test on cams 1/3/5.

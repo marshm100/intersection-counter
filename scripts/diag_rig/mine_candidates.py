@@ -6,6 +6,10 @@ the front moves). The REAR member is the candidate trailer. Candidates are ranke
 rear track's verifier_v1 embedding to the mean of the trailers judged on video (SEEDS); the top PER_WINDOW per window
 become rig_items with a two-frame crop (front box green, rear box red). Dev-validation only.
 usage: .venv/Scripts/python.exe scripts/diag_rig/mine_candidates.py BATCH [PER_WINDOW=50] [--dry]
+env SEED_BATCH=rig1: seed = the rear tracks the operator judged TRAILER in that batch (batch rig2 on), and every rear
+  track already judged in an earlier batch is skipped, and candidates are ranked by a logistic regression on the
+  rear-track embedding fitted on every judged trailer vs own-vehicle answer (held out by window on rig1 it ranked
+  trailers at AUC 0.86-0.99 against 0.47-0.92 for the 5-seed mean). WINDOWS=4:study_0700,1:study_1600 overrides the window list.
 """
 import os, sys, sqlite3, json
 from pathlib import Path
@@ -19,11 +23,10 @@ PROJ = '97a7849a'
 STEM = os.environ.get('STEM', 'ey2')
 WINDOWS = [(4, 'study_0700'), (4, 'study_1100'), (4, 'study_1600'),
            (2, 'study_0700'), (2, 'study_1100'), (2, 'study_1600')]
-SEEDS = {(4, 'study_0700'): [3186, 3301, 6268, 6358, 6593]}   # judged on video, diag_cam4_0700 step 5
-BATCH = sys.argv[1]
-PER = int(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[2].isdigit() else 50
-DRY = '--dry' in sys.argv
-OUT = Path(f'data/projects/{PROJ}/rig_labels/{BATCH}')
+if os.environ.get('WINDOWS'):
+    WINDOWS = [(int(c), w) for c, w in (x.split(':') for x in os.environ['WINDOWS'].split(','))]
+SEEDS = {(4, 'study_0700'): [3186, 3301, 6268, 6358, 6593]}   # judged on video, diag_cam4_0700 step 5 (batch rig1)
+SEED_BATCH = os.environ.get('SEED_BATCH', '')
 con = sqlite3.connect(f'file:data/projects/{PROJ}/project.db?mode=ro', uri=True)
 
 
@@ -116,20 +119,49 @@ class Win:
         return np.hstack([tiles[0], np.full((260, 6, 3), 255, np.uint8), tiles[1]])
 
 
+def judged(seed_batch: str):
+    """(labels {(cam, window): [(rear tid, is trailer)]}, already judged {(cam, window, rear tid)}), latest answer."""
+    rows = con.execute(
+        'select i.camera_id, i.window, i.rear_tid, (select a.verdict from rig_answers a where a.item_id=i.item_id '
+        'order by a.answer_id desc limit 1) from rig_items i').fetchall()
+    seeds: dict = {}
+    for c, w, t, v in rows:
+        if v in ('trailer', 'vehicle') and seed_batch:
+            seeds.setdefault((c, w), []).append((int(t), v == 'trailer'))
+    return seeds, {(c, w, int(t)) for c, w, t, _ in rows}
+
+
 def main():
-    wins = {k: Win(*k) for k in WINDOWS}
-    seed_vecs = [wins[k].track_emb(t) for k, ts in SEEDS.items() for t in ts if t in wins[k].seg]
-    seed = np.mean([v for v in seed_vecs if v is not None], 0); seed /= np.linalg.norm(seed)
+    BATCH = sys.argv[1]
+    PER = int(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[2].isdigit() else 50
+    DRY = '--dry' in sys.argv
+    OUT = Path(f'data/projects/{PROJ}/rig_labels/{BATCH}')
+    seeds, done = judged(SEED_BATCH)
+    labels = seeds or {k: [(t, True) for t in ts] for k, ts in SEEDS.items()}
+    wins = {k: Win(*k) for k in sorted(set(WINDOWS) | set(labels))}
+    lab = [(wins[k].track_emb(t), y) for k, ts in labels.items() for t, y in ts if t in wins[k].seg]
+    E = np.array([e for e, _ in lab if e is not None]); Y = np.array([y for e, y in lab if e is not None])
+    seed_vecs = E[Y]
+    if (~Y).any():
+        from sklearn.linear_model import LogisticRegression
+        lr = LogisticRegression(class_weight='balanced', max_iter=2000).fit(E, Y)
+        score = lambda e: float(lr.decision_function(e[None])[0])
+    else:
+        seed = seed_vecs.mean(0); seed /= np.linalg.norm(seed)
+        score = lambda e: float(e @ seed)
     if not DRY:
         from backend.services import rig_labels as RL
         OUT.mkdir(parents=True, exist_ok=True)
     total = 0
-    for k, w in wins.items():
+    print('seed tracks', len(seed_vecs), 'skip judged', len(done), flush=True)
+    for k in WINDOWS:
+        w = wins[k]
         hits = w.lockstep_pairs(); best = {}
         for front, rear, shared in hits:
+            if (w.cam, w.win, int(rear)) in done: continue
             e = w.track_emb(rear)
             if e is None: continue
-            s = float(e @ seed)
+            s = score(e)
             if rear not in best or s > best[rear][0]: best[rear] = (s, front, shared)
         ranked = sorted(best.items(), key=lambda kv: -kv[1][0])[:PER]
         print(f'cam{k[0]} {k[1]}: counted {len(w.ev)} lockstep pairs {len(hits)} rear tracks {len(best)} -> {len(ranked)}', flush=True)
