@@ -170,3 +170,26 @@ yes/no page, about 300 crops for the first batch. Nothing is asked for before th
   rear, a Jeep with a spare tyre; screenshots/rig_drops_cam5_0700_zoom.png). cam4 1600's 24 sampled drops are all
   trailers. At ~1-20 boxes per trailer a track survives the gap; expect the fleet near-neutral. Frame sheets:
   scripts/diag_rig/drop_sheet.py CAM VARIANT [N] [--list] (replays the rule offline from cache + sidecar).
+
+## ARM rg1 RESULT 2026-11-29 (Step 9.170): letter PASS on the fleet, but the gain is IN-SAMPLE; held-out cameras -0.26. NOT shipped
+Bad news first: **the model was trained on rig1 = cam2 x3 + cam4 x3, i.e. six of the eleven fleet windows.** Every
+point of gain is on those six. On the five windows it never saw (cam1 1600, cam3 0600, cam5 x3) it is 0 / -0.3 / 0 /
+0 / -1.0 = **mean -0.26**. On an unseen site, which the prime directive says is the deliverable, the measured
+effect is zero or slightly negative. Wrong drops on video agree.
+- Fleet (runs/rig1_arm/rg1_fleet.log, 0 FAILED): live 91.88 -> **92.44 (+0.55)**. Camera means cam1 94.70 -> 94.70,
+  cam2 84.37 -> 85.30, cam3 93.50 -> 93.20, cam4 92.70 -> 94.23, cam5 97.10 -> 96.77. Worst window cam5 1600 -1.0.
+  G-DEF-1 letter (fleet rises; no camera -1.0; no window -3.0): PASS, against 91.91 shipped as well.
+- In-sample windows: cam2 0700 +1.0, 1100 +0.0, 1600 +1.8; cam4 0700 +2.5, 1100 +2.1, 1600 +0.0.
+- Boxes dropped per window (drop_sheet.py): cam1 1600 160, cam2 0700 2491 / 1100 2968 / 1600 1175, cam3 0600 18,
+  cam4 0700 554 / 1100 717 / 1600 31, cam5 0700 30 / 1100 125 / 1600 591. The training camera drops ~100x what
+  an unseen camera does: the model recognises the trailers it was trained on, not trailers.
+- Wrong drops on the 24-box sheets of the UNSEEN cameras (screenshots/rig_drops_cam*_study_*.png): cam1 1600 2 clear
+  (black pickup, dump truck) + ~3 unclear; cam3 0600 ~5 of 18 (cars, pickups); cam5 1100 1 clear (work pickup)
+  + ~5 unclear (edge slivers); **cam5 1600 ~11 of 24 boxes, 5-6 distinct vehicles: school bus nose at the frame edge
+  (6 samples), motorcycle, pickup, box truck, dump truck** - that is the -1.0 window. cam5 0700 had 2 of 5 earlier.
+  cam2 0700 (training camera) ~4 of 24.
+- Verdict: do not ship. The letter was written for defaults trained on nothing; an arm with a learned model needs its
+  score split by in-sample vs held-out windows, and held-out is the number that speaks for a blank site.
+- What would change it: rig2's 308 answers (cams 1-5, 11 windows) widen the training set to the unseen cameras, then
+  a leave-one-CAMERA-out fit scored only on the held-out camera's windows. Without that, any rg arm's fleet gain is
+  partly memorisation of the six rig1 windows.
