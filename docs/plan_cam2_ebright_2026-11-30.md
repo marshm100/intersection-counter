@@ -1,0 +1,25 @@
+# cam2 EB right over-count (2026-11-30) - toward 5/95 on every window
+
+## Requirement
+- Operator 2026-11-30: "the point of this is to fix the problems in the app to pass the 5/95 rule"; "Yes, cam2 EB right".
+- 5/95 shortfall on the shipped default (rf1, 92.10), cells needed to reach 95: cam2 1600 +19, cam2 0700 +9, cam2 1100 +6,
+  cam3 0600 +5, cam4 0700 +4, cam1 1600 +1, cam5 0700 +1. cam2 EB right is over in every listed failing bin (mean +17/bin).
+
+## Facts so far
+- EB right = origin leg 28 (west, gate (614,167)-(351,109)) -> destination leg 29 (south, gate (334,108)-(51,147)).
+- Totals ref / ours: 0700 167 / 258 (+91, +54%), 1100 351 / 398 (+47), 1600 699 / 800 (+101). EB thru/left near the
+  reference: the excess is EXTRA counts, not taken from another movement.
+- Decision source of counted 28->29 (0700/1100/1600): None (gate_full both seen) 125/211/525, branch1 73/120/108,
+  motion_lane 24/20/80, others small. Most are NOT the mouth-from-motion guesses.
+- Journey labels (cam2 1600 3-min clip): no 28->29 error - the clip is too short for ~2 extras per 3 min.
+- Pictures: screenshots/cam2_ebright_study_0700.png (all paths), cam2_ebright_tiles_study_0700.png (36 events): long
+  near-straight paths along the FAR edge, right (28) to left (29). Gates 28 and 29 both lie along that edge, nearly
+  parallel to the paths.
+
+## Suspects (to test on tracks, not by redrawing lines - gate lines are drawn fine)
+1. GRAZE: a far-curb car crosses two lines lying along its own path and is given 28->29 without turning.
+2. QUEUE HOP: several paths wiggle through a line of stopped cars at the far edge - a track hopping car to car draws a
+   fake 28->29 path (id theft along a queue).
+Test: per counted 28->29 track, (a) the angle between motion and each crossed line at the crossing, (b) speed/box-size
+continuity and whether its boxes sit on stationary detections (queue) - compare the distribution per 15-min bin with
+the excess (0700 +54%: about a third should be fake).
