@@ -89,3 +89,4 @@
   on cam2 - and 2 unclear. Precision of the extra folds ~44/53. The 0.3 line was read off the same labelled pool.
 - The 5/95 score rises because the dropped real vehicles happen not to push a cell out of tolerance; deleting a school
   bus to gain a tenth is the rg1 lesson again. Recommendation: keep 0.5; operator ruling needed to ship 0.3.
+- RULING 2026-11-30: operator "Keep 0.5" - RIG_FOLD_P stays 0.5; arm rf2 closed.
