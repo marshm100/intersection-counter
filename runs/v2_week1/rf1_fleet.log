@@ -1,0 +1,256 @@
+flags ON: APPLY_GATE_ENABLED, COEXISTING_TWIN_DEDUP, EVIDENCE_ACTIVATION_ENABLED, EXT_ENTRY_YIELDS, FULL_JOURNEY_RESCUE, GATE_EVIDENCE_EITHER_CORNER, GATE_EXIT_ONLY_BINDING, GATE_FULL_SUPREMACY, GATE_GROUND_ANCHOR, JOURNEY_STATE_MACHINE, MOTION_QUALIFIED_EVIDENCE, MOUTH_FROM_GATE_HEADING, MOUTH_FROM_MOTION, NOCROSS_DROP_SMALL, NOCROSS_NO_FALLBACK, ORIGIN_REWRITE_GATE_ENABLED, RIG_TRACK_FOLD, STRAIGHT_FRAGMENT_INCLUDE_PATH_FITS, STRAIGHT_FRAGMENT_RULE, THEFT_SPLIT, TRACKER_CONFIRM_BY_POSITION, TRACKER_EDGE_EXIT, TRACKER_FUSE_SCORE, TRACKER_POSITION_RECOVERY, TRACKER_WEAK_BIRTH, TRACKLET_LINKER, TRACK_FATE_LEDGER, TWO_PASS_ENABLED, USE_JOINT_PARTIAL_FRECHET_SCORER
+flags ON: APPLY_GATE_ENABLED, COEXISTING_TWIN_DEDUP, EVIDENCE_ACTIVATION_ENABLED, EXT_ENTRY_YIELDS, FULL_JOURNEY_RESCUE, GATE_EVIDENCE_EITHER_CORNER, GATE_EXIT_ONLY_BINDING, GATE_FULL_SUPREMACY, GATE_GROUND_ANCHOR, JOURNEY_STATE_MACHINE, MOTION_QUALIFIED_EVIDENCE, MOUTH_FROM_GATE_HEADING, MOUTH_FROM_MOTION, NOCROSS_DROP_SMALL, NOCROSS_NO_FALLBACK, ORIGIN_REWRITE_GATE_ENABLED, RIG_TRACK_FOLD, STRAIGHT_FRAGMENT_INCLUDE_PATH_FITS, STRAIGHT_FRAGMENT_RULE, THEFT_SPLIT, TRACKER_CONFIRM_BY_POSITION, TRACKER_EDGE_EXIT, TRACKER_FUSE_SCORE, TRACKER_POSITION_RECOVERY, TRACKER_WEAK_BIRTH, TRACKLET_LINKER, TRACK_FATE_LEDGER, TWO_PASS_ENABLED, USE_JOINT_PARTIAL_FRECHET_SCORER
+flags ON: APPLY_GATE_ENABLED, COEXISTING_TWIN_DEDUP, EVIDENCE_ACTIVATION_ENABLED, EXT_ENTRY_YIELDS, FULL_JOURNEY_RESCUE, GATE_EVIDENCE_EITHER_CORNER, GATE_EXIT_ONLY_BINDING, GATE_FULL_SUPREMACY, GATE_GROUND_ANCHOR, JOURNEY_STATE_MACHINE, MOTION_QUALIFIED_EVIDENCE, MOUTH_FROM_GATE_HEADING, MOUTH_FROM_MOTION, NOCROSS_DROP_SMALL, NOCROSS_NO_FALLBACK, ORIGIN_REWRITE_GATE_ENABLED, RIG_TRACK_FOLD, STRAIGHT_FRAGMENT_INCLUDE_PATH_FITS, STRAIGHT_FRAGMENT_RULE, THEFT_SPLIT, TRACKER_CONFIRM_BY_POSITION, TRACKER_EDGE_EXIT, TRACKER_FUSE_SCORE, TRACKER_POSITION_RECOVERY, TRACKER_WEAK_BIRTH, TRACKLET_LINKER, TRACK_FATE_LEDGER, TWO_PASS_ENABLED, USE_JOINT_PARTIAL_FRECHET_SCORER
+flags ON: APPLY_GATE_ENABLED, COEXISTING_TWIN_DEDUP, EVIDENCE_ACTIVATION_ENABLED, EXT_ENTRY_YIELDS, FULL_JOURNEY_RESCUE, GATE_EVIDENCE_EITHER_CORNER, GATE_EXIT_ONLY_BINDING, GATE_FULL_SUPREMACY, GATE_GROUND_ANCHOR, JOURNEY_STATE_MACHINE, MOTION_QUALIFIED_EVIDENCE, MOUTH_FROM_GATE_HEADING, MOUTH_FROM_MOTION, NOCROSS_DROP_SMALL, NOCROSS_NO_FALLBACK, ORIGIN_REWRITE_GATE_ENABLED, RIG_TRACK_FOLD, STRAIGHT_FRAGMENT_INCLUDE_PATH_FITS, STRAIGHT_FRAGMENT_RULE, THEFT_SPLIT, TRACKER_CONFIRM_BY_POSITION, TRACKER_EDGE_EXIT, TRACKER_FUSE_SCORE, TRACKER_POSITION_RECOVERY, TRACKER_WEAK_BIRTH, TRACKLET_LINKER, TRACK_FATE_LEDGER, TWO_PASS_ENABLED, USE_JOINT_PARTIAL_FRECHET_SCORER
+cam1 GT-free bank — 16:00:00+120min, 5808 usable tracks, agreement rate 76%, bearing-rebinned 373
+cell                          n  share straight bearing_res  status
+L23->L22 through           2415  43.2%    1.000  [0.5, 3.2]  ok
+L22->L23 through           2001  35.8%    1.000  [0.7, 0.8]  ok
+L24->L22 right              428   7.7%    0.470  [1.1, 0.8]  ok
+L23->L24 right              215   3.8%    0.999  [7.8, 8.8]  ok  [WARN straight turn]
+L22->L24 left               161   2.9%    0.461  [0.3, 5.5]  ok
+L25->L23 right              148   2.6%    1.000  [0.6, 0.6]  ok  [WARN straight turn]
+L24->L23 left               120   2.1%    0.996  [8.2, 0.6]  ok  [WARN straight turn]
+L22->L25 right               32   0.6%    0.784[24.8, 14.0]  MINOR_REJECTED (member spread 52px)
+L23->L25 left                31   0.6%    0.996 [5.0, 90.7]  BEARING_REJECTED
+L25->L22 left                19   0.3%    0.382 [42.9, 2.1]  MINOR_REJECTED (member spread 124px)
+L24->L25 through             13   0.2%    0.600 [3.0, 67.6]  BEARING_REJECTED
+L25->L24 through              8   0.1%    0.516  [0.3, 7.4]  ok
+!! AMBIGUITY: 1 polyline pairs closer than 30.0px mean — see QA report
+!! MISSING MOVEMENTS: 4 cardinal-legal movement(s) have NO path — DRAW A CHANNEL for the ones that exist:
+     L22->L25 right
+     L23->L25 left
+     L24->L25 through
+     L25->L22 left
+
+wrote data\projects\97a7849a\_replay_scratch\fleet_20260908\arm\twopass_bank_cam1_lka2190b_study_1600.json (8 paths) + data\projects\97a7849a\_replay_scratch\fleet_20260908\arm\twopass_bank_cam1_lka2190b_study_1600_qa.json
+cam1 study_1600: live 94.7 -> 94.7  (app 90.0)  cov 0.69 ON  events=5695 dropped=975  (397s)
+loaded 16 operator channels from the channels table
+cam2 GT-free bank — 07:00:00+120min, 6772 usable tracks, agreement rate 43%, bearing-rebinned 85
+cell                          n  share straight bearing_res  status
+    (u-turn L26->L26 u_turn ADMITTED: 60/117 reverse, frac 0.51)
+L26->L26 u_turn             117     --       --          --  CHANNEL_DIRECT (drawn curve, support 117)
+L26->L27 right              333     --       --          --  CHANNEL_DIRECT (drawn curve, support 333)
+L26->L28 through            434     --       --          --  CHANNEL_DIRECT (drawn curve, support 434)
+L26->L29 left                77     --       --          --  CHANNEL_DIRECT (drawn curve, support 77)
+L27->L26 left               717     --       --          --  CHANNEL_DIRECT (drawn curve, support 717)
+    (u-turn L27->L27 u_turn ADMITTED: 32/47 reverse, frac 0.68)
+L27->L27 u_turn              47     --       --          --  CHANNEL_DIRECT (drawn curve, support 47)
+L27->L28 right              132     --       --          --  CHANNEL_DIRECT (drawn curve, support 132)
+L27->L29 through            717     --       --          --  CHANNEL_DIRECT (drawn curve, support 717)
+L28->L26 through            195     --       --          --  CHANNEL_DIRECT (drawn curve, support 195)
+L28->L27 left               123     --       --          --  CHANNEL_DIRECT (drawn curve, support 123)
+    (u-turn L28->L28 u_turn ADMITTED: 96/163 reverse, frac 0.59)
+L28->L28 u_turn             163     --       --          --  CHANNEL_DIRECT (drawn curve, support 163)
+L28->L29 right              370     --       --          --  CHANNEL_DIRECT (drawn curve, support 370)
+L29->L26 right               72     --       --          --  CHANNEL_DIRECT (drawn curve, support 72)
+L29->L27 through           1737     --       --          --  CHANNEL_DIRECT (drawn curve, support 1737)
+L29->L28 left              1440     --       --          --  CHANNEL_DIRECT (drawn curve, support 1440)
+L29->L29 u_turn              98     --       --          --  UTURN_HELDOUT (40/98 reverse, frac 0.41)
+
+wrote data\projects\97a7849a\_replay_scratch\fleet_20260908\arm\twopass_bank_cam2_lka2190b_study_0700.json (15 paths) + data\projects\97a7849a\_replay_scratch\fleet_20260908\arm\twopass_bank_cam2_lka2190b_study_0700_qa.json
+cam2 study_0700: live 86.0 -> 86.0  (app 53.1)  cov 0.619 ON  events=5970 dropped=2641  (823s)
+loaded 16 operator channels from the channels table
+cam2 GT-free bank — 11:00:00+120min, 5321 usable tracks, agreement rate 38%, bearing-rebinned 106
+cell                          n  share straight bearing_res  status
+L26->L26 u_turn             110     --       --          --  UTURN_HELDOUT (34/110 reverse, frac 0.31)
+L26->L27 right              173     --       --          --  CHANNEL_DIRECT (drawn curve, support 173)
+L26->L28 through            408     --       --          --  CHANNEL_DIRECT (drawn curve, support 408)
+L26->L29 left                50     --       --          --  CHANNEL_DIRECT (drawn curve, support 50)
+L27->L26 left               606     --       --          --  CHANNEL_DIRECT (drawn curve, support 606)
+    (u-turn L27->L27 u_turn ADMITTED: 21/35 reverse, frac 0.60)
+L27->L27 u_turn              35     --       --          --  CHANNEL_DIRECT (drawn curve, support 35)
+L27->L28 right              164     --       --          --  CHANNEL_DIRECT (drawn curve, support 164)
+L27->L29 through            570     --       --          --  CHANNEL_DIRECT (drawn curve, support 570)
+L28->L26 through            379     --       --          --  CHANNEL_DIRECT (drawn curve, support 379)
+L28->L27 left               168     --       --          --  CHANNEL_DIRECT (drawn curve, support 168)
+    (u-turn L28->L28 u_turn ADMITTED: 113/204 reverse, frac 0.55)
+L28->L28 u_turn             204     --       --          --  CHANNEL_DIRECT (drawn curve, support 204)
+L28->L29 right              377     --       --          --  CHANNEL_DIRECT (drawn curve, support 377)
+L29->L26 right               80     --       --          --  CHANNEL_DIRECT (drawn curve, support 80)
+L29->L27 through           1052     --       --          --  CHANNEL_DIRECT (drawn curve, support 1052)
+L29->L28 left               841     --       --          --  CHANNEL_DIRECT (drawn curve, support 841)
+L29->L29 u_turn             104     --       --          --  UTURN_HELDOUT (51/104 reverse, frac 0.49)
+
+wrote data\projects\97a7849a\_replay_scratch\fleet_20260908\arm\twopass_bank_cam2_lka2190b_study_1100.json (14 paths) + data\projects\97a7849a\_replay_scratch\fleet_20260908\arm\twopass_bank_cam2_lka2190b_study_1100_qa.json
+cam2 study_1100: live 89.1 -> 89.1  (app 65.6)  cov 0.554 ON  events=4618 dropped=2688  (954s)
+cam4 GT-free bank — 07:00:00+120min, 4982 usable tracks, agreement rate 85%, bearing-rebinned 300
+cell                          n  share straight bearing_res  status
+L35->L33 through           2578  54.7%    0.990  [0.0, 9.5]  ok
+L33->L35 through           2008  42.6%    0.999  [0.8, 1.3]  ok
+L34->L35 right              101   2.1%    0.999  [3.0, 0.2]  ok  [WARN straight turn]
+L35->L34 left                10   0.2%    0.998[0.9, 140.6]  BEARING_REJECTED
+L34->L33 left                 9   0.2%    0.870 [17.4, 1.8]  MINOR_REJECTED (member spread 97px)
+L33->L34 right                5   0.1%    0.994 [3.2, 17.1]  MINOR_REJECTED (member spread 87px)
+!! LEG SANITY: leg 34 calibrated 119.4deg but traffic enters at 269.3deg — check label/heading
+!! MISSING MOVEMENTS: 3 cardinal-legal movement(s) have NO path — DRAW A CHANNEL for the ones that exist:
+     L33->L34 right
+     L34->L33 left
+     L35->L34 left
+
+wrote data\projects\97a7849a\_replay_scratch\fleet_20260908\arm\twopass_bank_cam4_lka2190b_study_0700.json (3 paths) + data\projects\97a7849a\_replay_scratch\fleet_20260908\arm\twopass_bank_cam4_lka2190b_study_0700_qa.json
+cam4 study_0700: live 86.4 -> 86.7  (app 75.0)  cov 0.816 ON  events=4934 dropped=313  (257s)
+cam4 GT-free bank — 11:00:00+120min, 3383 usable tracks, agreement rate 90%, bearing-rebinned 176
+cell                          n  share straight bearing_res  status
+L33->L35 through           1698  51.5%    0.999  [1.5, 1.3]  ok
+L35->L33 through           1525  46.2%    0.988  [0.4, 4.7]  ok
+L34->L35 right               50   1.5%    0.999  [4.6, 0.5]  ok  [WARN straight turn]
+L33->L34 right               19   0.6%    0.997  [2.0, 7.4]  MINOR_REJECTED (member spread 57px)
+L35->L34 left                 5   0.2%    0.869[1.3, 160.2]  BEARING_REJECTED
+!! LEG SANITY: leg 34 calibrated 119.4deg but traffic enters at 270.0deg — check label/heading
+!! MISSING MOVEMENTS: 3 cardinal-legal movement(s) have NO path — DRAW A CHANNEL for the ones that exist:
+     L33->L34 right
+     L34->L33 left
+     L35->L34 left
+
+wrote data\projects\97a7849a\_replay_scratch\fleet_20260908\arm\twopass_bank_cam4_lka2190b_study_1100.json (3 paths) + data\projects\97a7849a\_replay_scratch\fleet_20260908\arm\twopass_bank_cam4_lka2190b_study_1100_qa.json
+cam4 study_1100: live 93.6 -> 95.7  (app 91.7)  cov 0.856 ON  events=3331 dropped=184  (205s)
+loaded 16 operator channels from the channels table
+cam2 GT-free bank — 16:00:00+120min, 8811 usable tracks, agreement rate 35%, bearing-rebinned 137
+cell                          n  share straight bearing_res  status
+L26->L26 u_turn             120     --       --          --  UTURN_HELDOUT (46/120 reverse, frac 0.38)
+L26->L27 right              296     --       --          --  CHANNEL_DIRECT (drawn curve, support 296)
+L26->L28 through            428     --       --          --  CHANNEL_DIRECT (drawn curve, support 428)
+L26->L29 left                95     --       --          --  CHANNEL_DIRECT (drawn curve, support 95)
+L27->L26 left               968     --       --          --  CHANNEL_DIRECT (drawn curve, support 968)
+    (u-turn L27->L27 u_turn ADMITTED: 35/62 reverse, frac 0.56)
+L27->L27 u_turn              62     --       --          --  CHANNEL_DIRECT (drawn curve, support 62)
+L27->L28 right              123     --       --          --  CHANNEL_DIRECT (drawn curve, support 123)
+L27->L29 through           1232     --       --          --  CHANNEL_DIRECT (drawn curve, support 1232)
+L28->L26 through            582     --       --          --  CHANNEL_DIRECT (drawn curve, support 582)
+L28->L27 left               268     --       --          --  CHANNEL_DIRECT (drawn curve, support 268)
+    (u-turn L28->L28 u_turn ADMITTED: 172/324 reverse, frac 0.53)
+L28->L28 u_turn             324     --       --          --  CHANNEL_DIRECT (drawn curve, support 324)
+L28->L29 right              998     --       --          --  CHANNEL_DIRECT (drawn curve, support 998)
+L29->L26 right               87     --       --          --  CHANNEL_DIRECT (drawn curve, support 87)
+L29->L27 through           1603     --       --          --  CHANNEL_DIRECT (drawn curve, support 1603)
+L29->L28 left              1447     --       --          --  CHANNEL_DIRECT (drawn curve, support 1447)
+L29->L29 u_turn             178     --       --          --  UTURN_HELDOUT (72/178 reverse, frac 0.40)
+
+wrote data\projects\97a7849a\_replay_scratch\fleet_20260908\arm\twopass_bank_cam2_lka2190b_study_1600.json (14 paths) + data\projects\97a7849a\_replay_scratch\fleet_20260908\arm\twopass_bank_cam2_lka2190b_study_1600_qa.json
+cam2 study_1600: live 78.0 -> 78.0  (app 65.6)  cov 0.541 ON  events=7526 dropped=4282  (1223s)
+cam4 GT-free bank — 16:00:00+120min, 5738 usable tracks, agreement rate 81%, bearing-rebinned 458
+cell                          n  share straight bearing_res  status
+L33->L35 through           2898  54.1%    0.999  [2.2, 1.6]  ok
+L35->L33 through           2217  41.4%    0.989  [0.6, 9.7]  ok
+L34->L35 right              204   3.8%    0.999  [1.5, 0.8]  ok  [WARN straight turn]
+L33->L34 right               17   0.3%    0.823[0.1, 120.1]  BEARING_REJECTED
+L35->L34 left                16   0.3%    0.987[1.8, 135.4]  BEARING_REJECTED
+L34->L33 left                 7   0.1%    0.948[60.1, 12.7]  BEARING_REJECTED
+!! LEG SANITY: leg 34 calibrated 119.4deg but traffic enters at 263.9deg — check label/heading
+!! MISSING MOVEMENTS: 3 cardinal-legal movement(s) have NO path — DRAW A CHANNEL for the ones that exist:
+     L33->L34 right
+     L34->L33 left
+     L35->L34 left
+
+wrote data\projects\97a7849a\_replay_scratch\fleet_20260908\arm\twopass_bank_cam4_lka2190b_study_1600.json (3 paths) + data\projects\97a7849a\_replay_scratch\fleet_20260908\arm\twopass_bank_cam4_lka2190b_study_1600_qa.json
+cam4 study_1600: live 98.1 -> 98.1  (app 91.7)  cov 0.742 ON  events=5601 dropped=686  (375s)
+cam3 GT-free bank — 06:00:00+840min, 30214 usable tracks, agreement rate 67%, bearing-rebinned 2157
+cell                          n  share straight bearing_res  status
+L30->L31 through          13469  48.8%    0.995  [1.9, 7.1]  ok
+L31->L30 through          13287  48.2%    0.997  [0.0, 1.1]  ok
+L30->L32 right              328   1.2%    0.983  [5.1, 0.5]  ok  [WARN straight turn]
+L32->L30 left               241   0.9%    0.987  [8.3, 5.3]  MINOR_REJECTED (member spread 41px)
+L32->L31 right              153   0.6%    0.734 [5.2, 15.1]  ok
+L31->L32 left               114   0.4%    0.492  [0.3, 3.5]  MINOR_REJECTED (member spread 49px)
+!! MISSING MOVEMENTS: 2 cardinal-legal movement(s) have NO path — DRAW A CHANNEL for the ones that exist:
+     L31->L32 left
+     L32->L30 left
+
+wrote data\projects\97a7849a\_replay_scratch\fleet_20260908\arm\twopass_bank_cam3_lka2190b_study_0600.json (4 paths) + data\projects\97a7849a\_replay_scratch\fleet_20260908\arm\twopass_bank_cam3_lka2190b_study_0600_qa.json
+cam3 study_0600: live 93.5 -> 93.5  (app 87.4)  cov 0.715 ON  events=29223 dropped=8052  (2532s)
+loaded 16 operator channels from the channels table
+cam5 GT-free bank — 11:00:00+120min, 3810 usable tracks, agreement rate 50%, bearing-rebinned 121
+cell                          n  share straight bearing_res  status
+L36->L36 u_turn               3     --       --          --  UTURN_HELDOUT (1/3 reverse, frac 0.33)
+L36->L37 right               58     --       --          --  CHANNEL_DIRECT (drawn curve, support 58)
+L36->L38 through             28     --       --          --  CHANNEL_DIRECT (drawn curve, support 28)
+L36->L39 left               959     --       --          --  CHANNEL_DIRECT (drawn curve, support 959)
+L37->L36 left                24     --       --          --  CHANNEL_DIRECT (drawn curve, support 24)
+    (u-turn L37->L37 u_turn ADMITTED: 21/23 reverse, frac 0.91)
+L37->L37 u_turn              23     --       --          --  CHANNEL_DIRECT (drawn curve, support 23)
+L37->L38 right               92     --       --          --  CHANNEL_DIRECT (drawn curve, support 92)
+L37->L39 through            518     --       --          --  CHANNEL_DIRECT (drawn curve, support 518)
+L38->L36 through             24     --       --          --  CHANNEL_DIRECT (drawn curve, support 24)
+L38->L37 left               124     --       --          --  CHANNEL_DIRECT (drawn curve, support 124)
+L38->L38 u_turn              29     --       --          --  UTURN_HELDOUT (4/29 reverse, frac 0.14)
+L38->L39 right              150     --       --          --  CHANNEL_DIRECT (drawn curve, support 150)
+L39->L36 right              255     --       --          --  CHANNEL_DIRECT (drawn curve, support 255)
+L39->L37 through           1266     --       --          --  CHANNEL_DIRECT (drawn curve, support 1266)
+L39->L38 left                41     --       --          --  CHANNEL_DIRECT (drawn curve, support 41)
+    (u-turn L39->L39 u_turn ADMITTED: 178/216 reverse, frac 0.82)
+L39->L39 u_turn             216     --       --          --  CHANNEL_DIRECT (drawn curve, support 216)
+
+wrote data\projects\97a7849a\_replay_scratch\fleet_20260908\arm\twopass_bank_cam5_lka2190b_study_1100.json (14 paths) + data\projects\97a7849a\_replay_scratch\fleet_20260908\arm\twopass_bank_cam5_lka2190b_study_1100_qa.json
+cam5 study_1100: live 98.1 -> 98.1  (app 96.9)  cov 0.716 ON  events=3564 dropped=723  (349s)
+loaded 16 operator channels from the channels table
+cam5 GT-free bank — 07:00:00+120min, 5382 usable tracks, agreement rate 44%, bearing-rebinned 86
+cell                          n  share straight bearing_res  status
+    (u-turn L36->L36 u_turn ADMITTED: 3/6 reverse, frac 0.50)
+L36->L36 u_turn               6     --       --          --  CHANNEL_DIRECT (drawn curve, support 6)
+L36->L37 right               63     --       --          --  CHANNEL_DIRECT (drawn curve, support 63)
+L36->L38 through             38     --       --          --  CHANNEL_DIRECT (drawn curve, support 38)
+L36->L39 left              1248     --       --          --  CHANNEL_DIRECT (drawn curve, support 1248)
+L37->L36 left                19     --       --          --  CHANNEL_DIRECT (drawn curve, support 19)
+    (u-turn L37->L37 u_turn ADMITTED: 12/16 reverse, frac 0.75)
+L37->L37 u_turn              16     --       --          --  CHANNEL_DIRECT (drawn curve, support 16)
+L37->L38 right               72     --       --          --  CHANNEL_DIRECT (drawn curve, support 72)
+L37->L39 through            571     --       --          --  CHANNEL_DIRECT (drawn curve, support 571)
+L38->L36 through             21     --       --          --  CHANNEL_DIRECT (drawn curve, support 21)
+L38->L37 left               146     --       --          --  CHANNEL_DIRECT (drawn curve, support 146)
+L38->L38 u_turn              37     --       --          --  UTURN_HELDOUT (12/37 reverse, frac 0.32)
+L38->L39 right              168     --       --          --  CHANNEL_DIRECT (drawn curve, support 168)
+L39->L36 right              275     --       --          --  CHANNEL_DIRECT (drawn curve, support 275)
+L39->L37 through           2240     --       --          --  CHANNEL_DIRECT (drawn curve, support 2240)
+L39->L38 left               108     --       --          --  CHANNEL_DIRECT (drawn curve, support 108)
+    (u-turn L39->L39 u_turn ADMITTED: 258/354 reverse, frac 0.73)
+L39->L39 u_turn             354     --       --          --  CHANNEL_DIRECT (drawn curve, support 354)
+
+wrote data\projects\97a7849a\_replay_scratch\fleet_20260908\arm\twopass_bank_cam5_lka2190b_study_0700.json (15 paths) + data\projects\97a7849a\_replay_scratch\fleet_20260908\arm\twopass_bank_cam5_lka2190b_study_0700_qa.json
+cam5 study_0700: live 94.2 -> 94.2  (app 96.9)  cov 0.659 ON  events=5052 dropped=1384  (493s)
+loaded 16 operator channels from the channels table
+cam5 GT-free bank — 16:00:00+120min, 6308 usable tracks, agreement rate 49%, bearing-rebinned 107
+cell                          n  share straight bearing_res  status
+    (u-turn L36->L36 u_turn ADMITTED: 5/6 reverse, frac 0.83)
+L36->L36 u_turn               6     --       --          --  CHANNEL_DIRECT (drawn curve, support 6)
+L36->L37 right               98     --       --          --  CHANNEL_DIRECT (drawn curve, support 98)
+L36->L38 through             50     --       --          --  CHANNEL_DIRECT (drawn curve, support 50)
+L36->L39 left              1826     --       --          --  CHANNEL_DIRECT (drawn curve, support 1826)
+L37->L36 left                 2     --       --          --  CHANNEL_DIRECT (drawn curve, support 2)
+    (u-turn L37->L37 u_turn ADMITTED: 16/17 reverse, frac 0.94)
+L37->L37 u_turn              17     --       --          --  CHANNEL_DIRECT (drawn curve, support 17)
+L37->L38 right              146     --       --          --  CHANNEL_DIRECT (drawn curve, support 146)
+L37->L39 through            890     --       --          --  CHANNEL_DIRECT (drawn curve, support 890)
+L38->L36 through             45     --       --          --  CHANNEL_DIRECT (drawn curve, support 45)
+L38->L37 left               197     --       --          --  CHANNEL_DIRECT (drawn curve, support 197)
+L38->L38 u_turn              33     --       --          --  UTURN_HELDOUT (10/33 reverse, frac 0.30)
+L38->L39 right              230     --       --          --  CHANNEL_DIRECT (drawn curve, support 230)
+L39->L36 right              111     --       --          --  CHANNEL_DIRECT (drawn curve, support 111)
+L39->L37 through           2253     --       --          --  CHANNEL_DIRECT (drawn curve, support 2253)
+L39->L38 left               111     --       --          --  CHANNEL_DIRECT (drawn curve, support 111)
+    (u-turn L39->L39 u_turn ADMITTED: 186/293 reverse, frac 0.63)
+L39->L39 u_turn             293     --       --          --  CHANNEL_DIRECT (drawn curve, support 293)
+!! LEG SANITY: leg 36 calibrated 118.9deg but traffic enters at 241.7deg — check label/heading
+
+wrote data\projects\97a7849a\_replay_scratch\fleet_20260908\arm\twopass_bank_cam5_lka2190b_study_1600.json (15 paths) + data\projects\97a7849a\_replay_scratch\fleet_20260908\arm\twopass_bank_cam5_lka2190b_study_1600_qa.json
+cam5 study_1600: live 99.0 -> 99.0  (app 96.9)  cov 0.749 ON  events=5994 dropped=1037  (672s)
+
+FLEET mean over 11 windows: live 91.88 -> arm 92.10 (+0.22)
+  cam1 mean: live 94.70 -> 94.70
+  cam2 mean: live 84.37 -> 84.37
+  cam3 mean: live 93.50 -> 93.50
+  cam4 mean: live 92.70 -> 93.50
+  cam5 mean: live 97.10 -> 97.10
+
+window             live    new   delta    cov  chan
+cam1 study_1600    94.7   94.7    +0.0   0.69    ON
+cam2 study_0700    86.0   86.0    +0.0  0.619    ON
+cam2 study_1100    89.1   89.1    +0.0  0.554    ON
+cam2 study_1600    78.0   78.0    +0.0  0.541    ON
+cam3 study_0600    93.5   93.5    +0.0  0.715    ON
+cam4 study_0700    86.4   86.7    +0.3  0.816    ON
+cam4 study_1100    93.6   95.7    +2.1  0.856    ON
+cam4 study_1600    98.1   98.1    +0.0  0.742    ON
+cam5 study_0700    94.2   94.2    +0.0  0.659    ON
+cam5 study_1100    98.1   98.1    +0.0  0.716    ON
+cam5 study_1600    99.0   99.0    +0.0  0.749    ON

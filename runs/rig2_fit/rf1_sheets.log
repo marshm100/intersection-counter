@@ -1,0 +1,24 @@
+cam1 study_1600: {'camera_id': 1, 'model_sha': 'a2a41646ff59', 'pairs': 406, 'rear_tracks': 403, 'scored': 403, 'folded': 5, 'seconds': 20.5}
+  folds by movement: [((23, 22), 3), ((22, 23), 1), ((23, 24), 1)]
+wrote screenshots\rig_folds_cam1_study_1600.png
+cam2 study_0700: {'camera_id': 2, 'model_sha': '41df9c84c71b', 'pairs': 464, 'rear_tracks': 459, 'scored': 459, 'folded': 6, 'seconds': 35.6}
+  folds by movement: [((29, 27), 4), ((27, 26), 2)]
+wrote screenshots\rig_folds_cam2_study_0700.png
+cam2 study_1100: {'camera_id': 2, 'model_sha': '41df9c84c71b', 'pairs': 257, 'rear_tracks': 254, 'scored': 254, 'folded': 5, 'seconds': 22.9}
+  folds by movement: [((29, 27), 3), ((27, 29), 1), ((26, 27), 1)]
+wrote screenshots\rig_folds_cam2_study_1100.png
+cam2 study_1600: {'camera_id': 2, 'model_sha': '41df9c84c71b', 'pairs': 528, 'rear_tracks': 522, 'scored': 522, 'folded': 2, 'seconds': 26.5}
+  folds by movement: [((27, 26), 1), ((26, 27), 1)]
+wrote screenshots\rig_folds_cam2_study_1600.png
+cam4 study_1100: {'camera_id': 4, 'model_sha': '98a8886f20dc', 'pairs': 234, 'rear_tracks': 233, 'scored': 233, 'folded': 15, 'seconds': 15.6}
+  folds by movement: [((35, 33), 8), ((33, 35), 7)]
+wrote screenshots\rig_folds_cam4_study_1100.png
+cam4 study_1600: {'camera_id': 4, 'model_sha': '98a8886f20dc', 'pairs': 569, 'rear_tracks': 561, 'scored': 561, 'folded': 1, 'seconds': 41.1}
+  folds by movement: [((35, 33), 1)]
+wrote screenshots\rig_folds_cam4_study_1600.png
+cam5 study_0700: {'camera_id': 5, 'model_sha': '1e5afd459dba', 'pairs': 595, 'rear_tracks': 565, 'scored': 565, 'folded': 1, 'seconds': 37.1}
+  folds by movement: [((37, 39), 1)]
+wrote screenshots\rig_folds_cam5_study_0700.png
+cam5 study_1100: {'camera_id': 5, 'model_sha': '1e5afd459dba', 'pairs': 378, 'rear_tracks': 362, 'scored': 362, 'folded': 2, 'seconds': 19.0}
+  folds by movement: [((37, 39), 1), ((37, 38), 1)]
+wrote screenshots\rig_folds_cam5_study_1100.png

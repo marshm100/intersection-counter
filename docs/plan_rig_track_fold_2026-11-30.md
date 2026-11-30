@@ -50,3 +50,19 @@
 - Dry runs on ey2 with held-out-camera models (fold_sheet.py): cam4 0700 475 pairs / 10 folds (42 s);
   cam3 0600 2231 pairs / **0 folds** (154 s); cam5 1600 853 pairs / 9 folds (52 s), **9 of 9 real trailers on video**
   (screenshots/rig_folds_cam5_study_1600.png). Small: ~10 folds per window will move the fleet by tenths at most.
+
+## RESULT 2026-11-30 (Step 9.173) - arm rf1: letter PASS, NOT yet default (operator go needed)
+- Fleet (runs/v2_week1/rf1_fleet.log, no FAILED), held-out-camera models: **91.91 -> 92.10** (live 91.88). Camera means
+  cam1 94.70 / cam2 84.37 / cam3 93.50 unchanged, cam4 92.80 -> 93.50, cam5 97.10 unchanged. Only window moved:
+  cam4 1100 93.6 -> 95.7 (+2.1); none worse. G-DEF-1 letter: PASS on every clause.
+- Folds: 56 events removed vs ey2 (cam1 1600 5, cam2 0700 6 / 1100 5 / 1600 2, cam3 0 , cam4 0700 10 / 1100 15 /
+  1600 1, cam5 0700 1 / 1100 2 / 1600 9) - exactly the 56 the dry-run sheets show.
+- Frame sheets (screenshots/rig_folds_cam*_*.png, 10 windows) judged by eye: **56 / 56 rear tracks are real towed
+  trailers, 0 wrong folds.** Two unclear single tiles checked on 6-frame strips (rig_fold_strip_cam4_study_1600_r768,
+  _cam5_study_0700_r1926): both trailers. In a few pairs the "front" track is not the tow itself (a neighbour in
+  lockstep) - harmless, only the rear event is removed and the rear is the trailer every time.
+- Unproven: recall. 117 judged trailers on video vs 56 folds; the misses (cam3 especially, 2231 pairs / 0 folds) are
+  not measured here. Small effect by design: most windows move by < 0.1 point.
+- Ship model: models/rig_trailer_crop2.pt = fit on all 5 cameras (train_crop.py HOLDOUT=camera --reuse; gitignored,
+  local, like the nocam models). Default ON (RIG_TRACK_FOLD=1, RIG_TRAILER_MODEL=models/rig_trailer_crop2.pt) only on
+  the operator's go; the all-camera model itself was not fleet-scored (every window is in its training set).
