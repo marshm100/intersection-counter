@@ -67,3 +67,15 @@
   local, like the nocam models). Default ON (RIG_TRACK_FOLD=1, RIG_TRAILER_MODEL=models/rig_trailer_crop2.pt) only on
   the operator's go; the all-camera model itself was not fleet-scored (every window is in its training set).
 - SHIPPED 2026-11-30 (Step 9.174): operator go "Ship it". RIG_TRACK_FOLD default ON, model models/rig_trailer_crop2.pt; a missing model or a fold failure skips the fold (stats['rig_fold'] state skipped/error), never stops the run. Fleet baseline 92.10.
+
+## RECALL 2026-11-30 (Step 9.175) - where the missed trailers go
+- BAD NEWS FIRST: one of the 56 shipped folds, cam4 1600 rear 768 (p 0.68), is labelled **vehicle** in rig_answers;
+  on a 6-frame strip I read it as a cage trailer behind a dark SUV. The label is the ground truth until the operator
+  re-judges it: shipped precision is 55/56 by label (48 labelled trailers + 7 unlabelled that look like trailers on the sheets).
+- Of the 116 judged trailers in the 11 fleet windows, all are in lockstep pairs (the pairing loses none); **48 fold,
+  68 score below 0.5**. The whole recall gap is the classifier's track mean (held-out-camera models, 16 boxes).
+- Threshold sweep (held-out-camera p; 6800 scored rears, 116 judged trailer, 475 judged vehicle):
+  0.5: 48 trailers / 1 vehicle / 56 rears folded · 0.4: 64 / 2 / 80 · 0.3: 75 / 3 / 109 · 0.2: 84 / 9 / 139 · 0.1: 94 / 12 / 178.
+  Judged vehicles above 0.3: cam4 1600 r768 (0.68), cam4 1600 r4636 (0.45), cam5 0700 r5281 (0.34).
+- NEXT: arm rf2 = the shipped default with RIG_FOLD_P=0.3 (env, held-out-camera models), fleet vs 92.10 + frame sheets of
+  the ~24 unlabelled extra folds. The 0.3 line is read off the same labelled pool it is scored on: say so in the result.

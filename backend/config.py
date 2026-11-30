@@ -794,7 +794,7 @@ TRACKER_APPEARANCE_MEM_S = 0.5
 # held-out-camera models). Replaces the pass-1 per-box drop RIG_TRAILER_DROP (deleted).
 RIG_TRACK_FOLD = _os.environ.get("RIG_TRACK_FOLD", "1") == "1"
 RIG_TRAILER_MODEL = _os.environ.get("RIG_TRAILER_MODEL", "models/rig_trailer_crop2.pt")
-RIG_FOLD_P = 0.5
+RIG_FOLD_P = float(_os.environ.get("RIG_FOLD_P", "0.5"))  # env only for arm rf2 (threshold trial)
 RIG_FOLD_BOXES = 16
 # RETIRE THE TWIN (2026-10-11, arm dt1; docs/plan_basis_2026-09-11.md "ARM dt1 DECLARED"; 0 = off).
 # Two confirmed tracks that both took a box this frame, the smaller box at least CONTAIN inside the

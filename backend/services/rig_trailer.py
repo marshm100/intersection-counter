@@ -189,3 +189,17 @@ def rig_fold_pass(db, camera_id: int, rows, video_path: str, model_path, *, p_fo
     return {"camera_id": camera_id, "model_sha": sha, "pairs": len(pairs), "rear_tracks": len(rears),
             "scored": len(todo), "folded": len(folded), "seconds": round(time.time() - t0, 1),
             "folds": folded}
+
+
+def rig_fold_stats(db, camera_id: int, rows, video_path: str, model_path, *, p_fold: float, n_boxes: int,
+                   cache_path=None, prob_crops=None) -> dict:
+    """The pass-2 hook: rig_fold_pass, but a missing model or any failure never stops the run - no fold, and the
+    reason is returned as state 'skipped' / 'error'. Returns the stats without the per-fold list."""
+    if prob_crops is None and not Path(model_path).exists():
+        return {"state": "skipped", "reason": f"no model {model_path}"}
+    try:
+        st = rig_fold_pass(db, camera_id, rows, video_path, model_path, p_fold=p_fold, n_boxes=n_boxes,
+                           cache_path=cache_path, prob_crops=prob_crops)
+    except Exception as e:  # noqa: BLE001 - processing never stops for the fold
+        return {"state": "error", "reason": repr(e)}
+    return {"state": "ok", **{k: v for k, v in st.items() if k != "folds"}}

@@ -129,3 +129,17 @@ def test_crop_is_centred_and_dims_outside_the_box():
     assert c.shape == (44, 44, 3)
     assert c[22, 22, 0] == 200                       # the box is kept as is
     assert abs(int(c[2, 2, 0]) - int(200 * RC.DIM)) <= 1   # context is dimmed
+
+
+def test_missing_model_skips_the_fold_and_never_raises(tmp_path):
+    st = RT.rig_fold_stats(tmp_path / "none.db", 5, rig_rows(), "no.mp4", tmp_path / "no_model.pt",
+                           p_fold=0.5, n_boxes=4)
+    assert st["state"] == "skipped" and "no_model.pt" in st["reason"]
+
+
+def test_a_failing_fold_is_reported_not_raised(tmp_path):
+    def boom(crops):
+        raise RuntimeError("bad model")
+    st = RT.rig_fold_stats(tmp_path / "missing_dir" / "w.db", 5, rig_rows(), "no.mp4", "m.pt",
+                           p_fold=0.5, n_boxes=4, prob_crops=boom)
+    assert st["state"] == "error"
