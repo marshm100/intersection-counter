@@ -23,3 +23,21 @@
 Test: per counted 28->29 track, (a) the angle between motion and each crossed line at the crossing, (b) speed/box-size
 continuity and whether its boxes sit on stationary detections (queue) - compare the distribution per 15-min bin with
 the excess (0700 +54%: about a third should be fake).
+
+## Tested 2026-11-30 (Step 9.177) - three track signals, NONE separates the extras
+Measured on rf1 cam2 tracks (box = polygon of the four gate segments in perimeter order):
+- GRAZE: every far-edge line is crossed at ~10-12 deg by every far movement (EB thru crosses 28 at 12.5 too). Ruled out.
+- QUEUE HOP / reversal (a one-frame jump > 1.5 box widths, or heading turned > 90 deg): 86/257 EB-right tracks at 0700
+  (excess 91) - but NB left has 138 flagged and is UNDER (390 vs 411), NB thru 348 flagged and on target. Noise of far
+  tracks, not a fake marker. Ruled out as a rule.
+- NEVER INSIDE THE BOX (deepest point <= 0 px): EB right 62 / 132 / 67 (0700 / 1100 / 1600) vs excess 91 / 47 / 101.
+  Does not track the excess; real right turns cut the thin far corner too. Ruled out.
+- Zoomed strips (screenshots/cam2_ebright_strips_study_0700_3*.png): tracks are long (230-1400 frames), move right to
+  left along the far edge and end in a queue of cars by traffic cones at the south-leg (29) mouth. Boxes are ~30 px:
+  real turn vs fake cannot be judged by eye at this size.
+
+## Next
+Ground truth is needed and the instruments exist: an event-audit batch of ~40 counted cam2 0700 28->29 events
+(scripts/audit_sample.py samples strata, not a movement - add a movement filter), judged by the operator on
+/static/audit.html (correct / wrong movement / not in the intersection / double). The verdict mix says which mechanism
+makes the +54% and therefore which fix. Only then build.
