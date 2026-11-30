@@ -193,3 +193,23 @@ effect is zero or slightly negative. Wrong drops on video agree.
 - What would change it: rig2's 308 answers (cams 1-5, 11 windows) widen the training set to the unseen cameras, then
   a leave-one-CAMERA-out fit scored only on the held-out camera's windows. Without that, any rg arm's fleet gain is
   partly memorisation of the six rig1 windows.
+
+## rig2 ANSWERED + CAMERA-HELD-OUT FIT 2026-11-30 (Step 9.171): the per-BOX rule does not carry to an unseen camera; a per-TRACK decision does
+- rig2 answered by the operator: 47 trailer / 253 own vehicle / 10 unsure (cam1 6/21, cam2 12/68, cam3 3/26, cam4 17/66,
+  cam5 9/72). With rig1: 117 trailers (116 with crops), all 11 fleet windows. Crops re-cut for all 11 (74,023 boxes,
+  3,629 trailer; runs/rig2_fit/cut.log).
+- train_crop.py gained HOLDOUT=camera (each fold leaves out every window of one camera) and --save-folds
+  (models/rig_trailer_crop2_no{cam}.pt + .json, gitignored). Log runs/rig2_fit/fit_cam.log; held-out probabilities
+  data/projects/97a7849a/rig_labels/crops/heldout_p_cam.npz.
+- **Bad news, per BOX (the grain RIG_TRAILER_DROP decides on), camera held out:** precision 0.95 needs threshold 0.999
+  and then recall is **0.09**; at 0.98 it is P 0.90 / R 0.27; at 0.5 P 0.81 / R 0.43. The window-held-out 0.95 at
+  0.43 of Step 9.168 was flattered by training on the same camera's other windows. At P 0.90 one drop in ten is a real
+  vehicle, which is what the rg1 sheets showed on cam5. **Route 1 (drop single boxes at pass 1) is closed**: no held-out
+  fleet regen was run, since 9% box recall cannot move a track.
+- **Good news, per TRACK, camera held out** (the mean box probability over a lockstep rear track): AUC **0.979**
+  (cam1 1.00, cam2 0.993, cam3 0.84 on 3 trailers, cam4 0.976, cam5 0.991). Track mean >= 0.5: 53 called, **53 trailers,
+  0 wrong (P 1.00, R 0.46)**; >= 0.3: 73 called, 71 right (P 0.97, R 0.61). Unproven: this is measured on the MINED
+  lockstep candidates, not every track that sits next to another; cam3 has only 3 trailers.
+- What a per-track rule would be: after tracking, a rear track that moves in lockstep with a front track and whose
+  mean trailer probability >= 0.5 is folded into its tow (one vehicle). It is a decision after tracking, so it needs the
+  operator's ruling against "fix tracking inside the box, not count patches" before it is built.

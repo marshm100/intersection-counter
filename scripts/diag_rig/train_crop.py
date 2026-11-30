@@ -10,6 +10,9 @@ Threshold = the lowest whose pooled held-out +rand box precision >= PREC. Then f
 usage: .venv/Scripts/python.exe scripts/diag_rig/train_crop.py [OUT=models/rig_trailer_crop.pt] [--dry] [--reuse]
   --reuse  take the held-out probabilities from heldout_p.npz (same boxes) instead of re-fitting every fold
 env EPOCHS=6 PREC=0.95 BATCH=128 LR=3e-4 GAP=0.5 FOLDS=all|cam4_study_0700,...
+    HOLDOUT=window|camera  camera: each fold leaves out every window of one camera (Step 9.171: the honest number for
+    a blank site, since a window fold still trains on the same camera's other windows); --save-folds writes each
+    camera-out net to OUT with suffix _no{cam} so that camera's sidecars can be cut by a model that never saw it
 """
 import os, sys, glob, time
 from pathlib import Path
@@ -70,18 +73,23 @@ def predict(net, idx: np.ndarray) -> np.ndarray:
 
 
 P = np.full(len(Y), np.nan)
-folds = sorted(set(W)) if os.environ.get('FOLDS', 'all') == 'all' else os.environ['FOLDS'].split(',')
-HP = 'data/projects/97a7849a/rig_labels/crops/heldout_p.npz'
+BYCAM = os.environ.get('HOLDOUT', 'window') == 'camera'
+G = np.array([w.split('_')[0] for w in W]) if BYCAM else W
+folds = sorted(set(G)) if os.environ.get('FOLDS', 'all') == 'all' else os.environ['FOLDS'].split(',')
+HP = 'data/projects/97a7849a/rig_labels/crops/heldout_p' + ('_cam' if BYCAM else '') + '.npz'
 if '--reuse' in sys.argv:
     h = np.load(HP)
     if len(h['y']) != len(Y) or (h['track'] != T).any() or (h['y'] != Y).any():
         raise SystemExit(f'--reuse: {HP} was cut from other boxes; re-run without --reuse')
     P = h['p'].astype(float); folds = []
 for w in folds:
-    t0 = time.time(); te = W == w
+    t0 = time.time(); te = G == w
     if Y[~te].sum() == 0: continue
     net = fit(np.where(~te)[0])
     P[te] = predict(net, np.where(te)[0])
+    if '--save-folds' in sys.argv:
+        fo = Path(OUT).with_name(f'{Path(OUT).stem}_no{w}.pt'); fo.parent.mkdir(parents=True, exist_ok=True)
+        torch.save(net.state_dict(), fo)
     print(f'  fold {w}: {time.time() - t0:.0f} s', flush=True)
     del net; torch.cuda.empty_cache()
 if folds:
@@ -101,8 +109,12 @@ for t in (0.5, 0.7, 0.8, 0.9, 0.95, 0.98, 0.99):
           f' | {int((P[ok & (ROLE == "rand")] >= t).sum())}/{int((ok & (ROLE == "rand")).sum())}')
 thr = next((t for t in np.arange(0.5, 0.9995, 0.005) if stats(t, ok)[0] >= PREC), 0.999)
 print(f'threshold {thr:.3f} (lowest with pooled held-out +rand box precision >= {PREC})')
+if '--save-folds' in sys.argv:
+    for w in folds:
+        fo = Path(OUT).with_name(f'{Path(OUT).stem}_no{w}.json')
+        fo.write_text(f'{{"thresh": {thr:.3f}, "gap": {float(os.environ.get("GAP", 0.5))}, "heldout": "{w}"}}')
 print(f'{"held-out window":17s} {"box P":>6s} {"box R":>6s} {"trk P":>6s} {"trk R":>6s}  trailers  front called  rand called')
-for w in (folds or sorted(set(W[~np.isnan(P)]))) + ['ALL']:
+for w in sorted(set(W[~np.isnan(P)])) + ['ALL']:
     sel = ok & ((W == w) if w != 'ALL' else True)
     bp, br = stats(thr, sel)
     tp = fp = tpos = 0
