@@ -788,11 +788,11 @@ TRACKER_APPEARANCE_THRESH = float(_os.environ.get("TRACKER_APPEARANCE_THRESH", "
 TRACKER_APPEARANCE_NEAR_W = 2.0
 TRACKER_APPEARANCE_MEM_S = 0.5
 # ONE COUNT PER RIG (arm rf1, 2026-11-30; docs/plan_rig_track_fold_2026-11-30.md; operator ruling "Yes, build it";
-# 0 = off, under test). LAST in pass 2: of two counted tracks of the same movement riding in lockstep, the rear one is
+# DEFAULT ON 2026-11-30, operator go "Ship it" after arm rf1: fleet 91.91 -> 92.10, 56/56 folds real trailers; 0 = off). LAST in pass 2: of two counted tracks of the same movement riding in lockstep, the rear one is
 # rejected when the trailer crop classifier (backend/services/rig_crop.py) averages >= RIG_FOLD_P over RIG_FOLD_BOXES
 # of its boxes cut from the video (backend/services/rig_trailer.py). RIG_TRAILER_MODEL may hold {cam} (the arm's
 # held-out-camera models). Replaces the pass-1 per-box drop RIG_TRAILER_DROP (deleted).
-RIG_TRACK_FOLD = _os.environ.get("RIG_TRACK_FOLD", "0") == "1"
+RIG_TRACK_FOLD = _os.environ.get("RIG_TRACK_FOLD", "1") == "1"
 RIG_TRAILER_MODEL = _os.environ.get("RIG_TRAILER_MODEL", "models/rig_trailer_crop2.pt")
 RIG_FOLD_P = 0.5
 RIG_FOLD_BOXES = 16

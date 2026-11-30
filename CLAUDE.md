@@ -40,7 +40,12 @@ only if seen; fleet 89.06 -> 91.92, letter PASS, labels 445 -> 448 / held-out 27
 89.4 / 93.9 -> 92.5 / 100.0; approach 83.54 -> 82.72, the dip traced to cam2's EB-right double count). THE EXTENSION ENTRY YIELDS
 EXT_ENTRY_YIELDS default ON (2026-11-29, operator go after arm ey2: an origin seen only on a gate line's 25% extension yields to a
 later inward crossing of another leg's DRAWN line, keeping the extension crossing's moment - cam4 driveway cars were NB thru, now EB
-left; fleet 91.88 -> 91.91, cam4 0700 86.4 -> 86.7, none worse, labels identical). SIXTEEN rules.
+left; fleet 91.88 -> 91.91, cam4 0700 86.4 -> 86.7, none worse, labels identical). ONE COUNT PER RIG
+RIG_TRACK_FOLD default ON (2026-11-30, operator go "Ship it" after arm rf1: of two counted tracks of the same movement in
+lockstep, the rear one is rejected when a trailer crop classifier averages >= 0.5 over 16 of its boxes - a towed trailer is
+no longer a second vehicle; held-out-camera fleet 91.91 -> 92.10, cam4 1100 +2.1, none worse, 56/56 folds real trailers on
+video; model models/rig_trailer_crop2.pt, gitignored like the detector weights - a run without it skips the fold and
+says so in stats['rig_fold']). SEVENTEEN rules.
 NOTE 2026-11-20 (Steps 9.124-9.126): the fracture rule, bound-chain guard, turn merge, the S5 merge_borderline flag and
 TRACKLET_LINKER_EXCLUSIVE are DELETED; the linker is the only fragment rule and a linker failure flags the run (state 'error',
 not applied). Mentions of them above are history.
@@ -62,7 +67,7 @@ NOTE on the gx2 ship: it MISSED the G-DEF-1 letter by 0.20 on one clause (cam1's
 clause was written to stop a default that RUINS a window; that is not this. Do not treat the
 miss as precedent for arguing a letter down without a ruling. Older plan docs' "operating
 notes" that require env flags are superseded. To improve the default: change it, run all
-12 windows (scripts/fleet_flags.py, FLEET_WORKERS parallel), compare to 91.91 (11 windows, the ey2 default of 2026-11-29), ship on a
+12 windows (scripts/fleet_flags.py, FLEET_WORKERS parallel), compare to 92.10 (11 windows, the rf1 default of 2026-11-30), ship on a
 fleet PASS (docs/plan_default_2026-09-10.md). The four windows shipped by hand on 09-09
 and the fleet reprocess on 09-10 are the last per-window applies. (cam4 1600's 70.2-by-ruling
 note is SUPERSEDED: the recovery tracker plus G-EX-2 took that window to 84.9, and the

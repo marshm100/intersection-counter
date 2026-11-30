@@ -66,3 +66,4 @@
 - Ship model: models/rig_trailer_crop2.pt = fit on all 5 cameras (train_crop.py HOLDOUT=camera --reuse; gitignored,
   local, like the nocam models). Default ON (RIG_TRACK_FOLD=1, RIG_TRAILER_MODEL=models/rig_trailer_crop2.pt) only on
   the operator's go; the all-camera model itself was not fleet-scored (every window is in its training set).
+- SHIPPED 2026-11-30 (Step 9.174): operator go "Ship it". RIG_TRACK_FOLD default ON, model models/rig_trailer_crop2.pt; a missing model or a fold failure skips the fold (stats['rig_fold'] state skipped/error), never stops the run. Fleet baseline 92.10.

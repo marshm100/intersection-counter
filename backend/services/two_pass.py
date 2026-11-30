@@ -1923,17 +1923,27 @@ def run_pass2(project_id: str, camera_id: int, *, variant: str,
         logger.info("two-pass cam%s %s: mouth from motion %s", camera_id,
                     variant, stats["mouth_from_motion"])
 
-    # ONE COUNT PER RIG (arm rf1, flag-gated, 2026-11-30): a towed trailer's
+    # ONE COUNT PER RIG (arm rf1, default ON 2026-11-30): a towed trailer's
     # own track is folded into its tow. LAST, after the mouth from motion,
-    # whose decided movements the lockstep test compares.
+    # whose decided movements the lockstep test compares. A missing model or
+    # a failure never stops the run: no fold, state recorded in the stats.
     if getattr(_cfg, "RIG_TRACK_FOLD", False):
-        from backend.services.rig_trailer import rig_fold_pass
-        _rf = rig_fold_pass(
-            out_db, camera_id, rows, video["path"],
-            str(_cfg.RIG_TRAILER_MODEL).format(cam=camera_id),
-            p_fold=float(_cfg.RIG_FOLD_P), n_boxes=int(_cfg.RIG_FOLD_BOXES),
-            cache_path=Path(workdir) / f"rigfold_cam{camera_id}_{variant}.json")
-        stats["rig_fold"] = {k: v for k, v in _rf.items() if k != "folds"}
+        _model = str(_cfg.RIG_TRAILER_MODEL).format(cam=camera_id)
+        if not Path(_model).exists():
+            stats["rig_fold"] = {"state": "skipped", "reason": f"no model {_model}"}
+            logger.warning("two-pass cam%s %s: rig fold skipped, no model %s",
+                           camera_id, variant, _model)
+        else:
+            try:
+                from backend.services.rig_trailer import rig_fold_pass
+                _rf = rig_fold_pass(
+                    out_db, camera_id, rows, video["path"], _model,
+                    p_fold=float(_cfg.RIG_FOLD_P), n_boxes=int(_cfg.RIG_FOLD_BOXES),
+                    cache_path=Path(workdir) / f"rigfold_cam{camera_id}_{variant}.json")
+                stats["rig_fold"] = {k: v for k, v in _rf.items() if k != "folds"}
+            except Exception as e:  # never stop processing for the fold
+                stats["rig_fold"] = {"state": "error", "reason": repr(e)}
+                logger.exception("two-pass cam%s %s: rig fold failed", camera_id, variant)
         logger.info("two-pass cam%s %s: rig fold %s", camera_id, variant,
                     stats["rig_fold"])
 

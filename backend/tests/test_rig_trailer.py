@@ -116,8 +116,9 @@ def test_cache_of_another_model_is_not_reused_and_tracks_are_scored_from_video(t
     assert json.loads(cp.read_text())["p"] == {"2": 0.8}
 
 
-def test_flag_is_off_by_default():
-    assert cfg.RIG_TRACK_FOLD is False
+def test_flag_is_on_by_default():
+    assert cfg.RIG_TRACK_FOLD is True
+    assert cfg.RIG_TRAILER_MODEL == "models/rig_trailer_crop2.pt"
     assert cfg.RIG_FOLD_P == 0.5
 
 
