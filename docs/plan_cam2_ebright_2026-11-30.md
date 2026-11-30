@@ -68,3 +68,16 @@ makes the +54% and therefore which fix. Only then build.
 - Instrument: scripts/research_tracker_break.py (one track per vehicle vs detection chains; "THEFT" counts) on cam2
   0700 - check it sees these 8; if not, the chains miss the slow queue slide and that is the first thing to fix.
 - Bar: chains THEFT on every cam2 window falls, then fleet vs 92.10 on the letter + 5/95 per window.
+
+## The theft is the TRACKER's, and the chain census cannot see it (Step 9.182, 2026-11-30)
+- Linker families (lka2190b_study_0700.tracks/families.json): 6 of the 8 audited thefts are ONE tracker piece (3024 has
+  3 pieces, 796 has 2); correct tracks are linked more often (14/32). The id slide happens inside the tracker.
+- research_thefts.py on cam2 study_0700 (runs/v2_week1/research_thefts_rf1_cam2_0700.log): 1044 switches, THEFT 208
+  (73 at x < 128) - but **7 of the 8 audited thefts have no switch at all**, 9966 is filed A ENDS.
+- Why: the yardstick chains (vehicles_all_97a7849a_2_study_0700.json; >= 15 hits, >= 120 px) do not exist for most of
+  these tracks' lives - 3661 unmatched 635/721 frames, 7084 708/818, 5281 563/563; 4900 rides chain 2506 (689 hits),
+  which may slide with it. Slow/queued far-field cars never make a chain, so a queue theft is invisible to the census.
+- NEXT: fix the instrument for the queue first - a stationary-car yardstick (a detection cluster that stays put for
+  >= N s is one vehicle; a track that leaves one cluster for another while the first is still detected = THEFT),
+  validated on the 8 audited thefts + 32 correct (it must flag the 8 and few of the 32). Only then design the tracker
+  change (history: av1 appearance veto failed on cam2; pf1 frame patience) and judge it on that census, then the fleet.
