@@ -1,0 +1,148 @@
+{
+ "v2": {
+  "cells_scored": 104,
+  "compliant": 102,
+  "pct": 98.1,
+  "worst": [
+   {
+    "bin": "11:30",
+    "cell": "NB thru",
+    "ours": 159,
+    "ref": 151
+   },
+   {
+    "bin": "12:45",
+    "cell": "WB right",
+    "ours": 0,
+    "ref": 6
+   }
+  ]
+ },
+ "production": {
+  "cells_scored": 104,
+  "compliant": 102,
+  "pct": 98.1,
+  "worst": [
+   {
+    "bin": "11:30",
+    "cell": "NB thru",
+    "ours": 159,
+    "ref": 151
+   },
+   {
+    "bin": "12:45",
+    "cell": "WB right",
+    "ours": 0,
+    "ref": 6
+   }
+  ]
+ },
+ "v2_approach": {
+  "cells_scored": 32,
+  "compliant": 31,
+  "pct": 96.9,
+  "worst": [
+   {
+    "bin": "11:30",
+    "cell": "NB",
+    "ours": 189,
+    "ref": 179
+   }
+  ]
+ },
+ "production_approach": {
+  "cells_scored": 32,
+  "compliant": 31,
+  "pct": 96.9,
+  "worst": [
+   {
+    "bin": "11:30",
+    "cell": "NB",
+    "ours": 189,
+    "ref": 179
+   }
+  ]
+ },
+ "totals": {
+  "EB_left": [
+   87,
+   89,
+   89
+  ],
+  "EB_right": [
+   162,
+   156,
+   156
+  ],
+  "EB_thru": [
+   12,
+   15,
+   15
+  ],
+  "EB_uturn": [
+   1,
+   0,
+   0
+  ],
+  "NB_left": [
+   185,
+   194,
+   194
+  ],
+  "NB_right": [
+   26,
+   28,
+   28
+  ],
+  "NB_thru": [
+   1362,
+   1371,
+   1371
+  ],
+  "NB_uturn": [
+   1,
+   1,
+   1
+  ],
+  "SB_left": [
+   27,
+   28,
+   28
+  ],
+  "SB_right": [
+   88,
+   91,
+   92
+  ],
+  "SB_thru": [
+   1496,
+   1509,
+   1511
+  ],
+  "SB_uturn": [
+   15,
+   0,
+   0
+  ],
+  "WB_left": [
+   17,
+   15,
+   15
+  ],
+  "WB_right": [
+   21,
+   4,
+   4
+  ],
+  "WB_thru": [
+   24,
+   26,
+   26
+  ],
+  "WB_uturn": [
+   0,
+   0,
+   0
+  ]
+ }
+}

@@ -1,0 +1,196 @@
+{
+ "v2": {
+  "cells_scored": 75,
+  "compliant": 71,
+  "pct": 94.7,
+  "worst": [
+   {
+    "bin": "17:45",
+    "cell": "NB thru",
+    "ours": 228,
+    "ref": 205
+   },
+   {
+    "bin": "16:45",
+    "cell": "NB thru",
+    "ours": 272,
+    "ref": 255
+   },
+   {
+    "bin": "16:15",
+    "cell": "NB thru",
+    "ours": 224,
+    "ref": 213
+   },
+   {
+    "bin": "17:45",
+    "cell": "NB left",
+    "ours": 23,
+    "ref": 30
+   }
+  ]
+ },
+ "production": {
+  "cells_scored": 75,
+  "compliant": 71,
+  "pct": 94.7,
+  "worst": [
+   {
+    "bin": "17:45",
+    "cell": "NB thru",
+    "ours": 229,
+    "ref": 205
+   },
+   {
+    "bin": "16:45",
+    "cell": "NB thru",
+    "ours": 272,
+    "ref": 255
+   },
+   {
+    "bin": "16:15",
+    "cell": "NB thru",
+    "ours": 224,
+    "ref": 213
+   },
+   {
+    "bin": "17:45",
+    "cell": "NB left",
+    "ours": 23,
+    "ref": 30
+   }
+  ]
+ },
+ "v2_approach": {
+  "cells_scored": 30,
+  "compliant": 27,
+  "pct": 90.0,
+  "worst": [
+   {
+    "bin": "17:45",
+    "cell": "NB",
+    "ours": 253,
+    "ref": 236
+   },
+   {
+    "bin": "16:45",
+    "cell": "NB",
+    "ours": 307,
+    "ref": 291
+   },
+   {
+    "bin": "17:00",
+    "cell": "EB",
+    "ours": 57,
+    "ref": 63
+   }
+  ]
+ },
+ "production_approach": {
+  "cells_scored": 30,
+  "compliant": 27,
+  "pct": 90.0,
+  "worst": [
+   {
+    "bin": "17:45",
+    "cell": "NB",
+    "ours": 254,
+    "ref": 236
+   },
+   {
+    "bin": "16:45",
+    "cell": "NB",
+    "ours": 307,
+    "ref": 291
+   },
+   {
+    "bin": "17:00",
+    "cell": "EB",
+    "ours": 57,
+    "ref": 63
+   }
+  ]
+ },
+ "totals": {
+  "EB_left": [
+   105,
+   108,
+   108
+  ],
+  "EB_right": [
+   497,
+   491,
+   491
+  ],
+  "EB_thru": [
+   1,
+   1,
+   1
+  ],
+  "EB_uturn": [
+   13,
+   1,
+   1
+  ],
+  "NB_left": [
+   229,
+   200,
+   200
+  ],
+  "NB_right": [
+   2,
+   12,
+   12
+  ],
+  "NB_thru": [
+   2078,
+   2159,
+   2161
+  ],
+  "NB_uturn": [
+   1,
+   0,
+   0
+  ],
+  "SB_left": [
+   1,
+   1,
+   1
+  ],
+  "SB_right": [
+   131,
+   146,
+   148
+  ],
+  "SB_thru": [
+   2498,
+   2514,
+   2525
+  ],
+  "SB_uturn": [
+   0,
+   0,
+   0
+  ],
+  "WB_left": [
+   13,
+   17,
+   12
+  ],
+  "WB_right": [
+   2,
+   0,
+   0
+  ],
+  "WB_thru": [
+   3,
+   1,
+   1
+  ],
+  "WB_uturn": [
+   0,
+   0,
+   0
+  ]
+ }
+}

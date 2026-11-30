@@ -1,0 +1,107 @@
+{
+ "v2": {
+  "cells_scored": 53,
+  "compliant": 52,
+  "pct": 98.1,
+  "worst": [
+   {
+    "bin": "16:15",
+    "cell": "SB right",
+    "ours": 15,
+    "ref": 7
+   }
+  ]
+ },
+ "production": {
+  "cells_scored": 53,
+  "compliant": 52,
+  "pct": 98.1,
+  "worst": [
+   {
+    "bin": "16:15",
+    "cell": "SB right",
+    "ours": 15,
+    "ref": 7
+   }
+  ]
+ },
+ "v2_approach": {
+  "cells_scored": 24,
+  "compliant": 22,
+  "pct": 91.7,
+  "worst": [
+   {
+    "bin": "17:00",
+    "cell": "SB",
+    "ours": 355,
+    "ref": 338
+   },
+   {
+    "bin": "17:45",
+    "cell": "NB",
+    "ours": 231,
+    "ref": 246
+   }
+  ]
+ },
+ "production_approach": {
+  "cells_scored": 24,
+  "compliant": 23,
+  "pct": 95.8,
+  "worst": [
+   {
+    "bin": "16:15",
+    "cell": "EB",
+    "ours": 2,
+    "ref": 10
+   }
+  ]
+ },
+ "totals": {
+  "EB_left": [
+   29,
+   39,
+   9
+  ],
+  "EB_right": [
+   15,
+   4,
+   4
+  ],
+  "EB_uturn": [
+   0,
+   0,
+   0
+  ],
+  "NB_left": [
+   23,
+   12,
+   24
+  ],
+  "NB_thru": [
+   2439,
+   2418,
+   2439
+  ],
+  "NB_uturn": [
+   14,
+   0,
+   0
+  ],
+  "SB_right": [
+   39,
+   51,
+   50
+  ],
+  "SB_thru": [
+   2981,
+   3029,
+   3031
+  ],
+  "SB_uturn": [
+   0,
+   0,
+   0
+  ]
+ }
+}

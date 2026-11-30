@@ -79,3 +79,13 @@
   Judged vehicles above 0.3: cam4 1600 r768 (0.68), cam4 1600 r4636 (0.45), cam5 0700 r5281 (0.34).
 - NEXT: arm rf2 = the shipped default with RIG_FOLD_P=0.3 (env, held-out-camera models), fleet vs 92.10 + frame sheets of
   the ~24 unlabelled extra folds. The 0.3 line is read off the same labelled pool it is scored on: say so in the result.
+
+## ARM rf2 2026-11-30 (Step 9.180) - line 0.3: letter PASS, frame check finds real vehicles dropped; NOT shipped
+- Fleet (runs/v2_week1/rf2_fleet.log, no FAILED), held-out-camera models, RIG_FOLD_P=0.3: **92.10 -> 92.47 (+0.37)**.
+  cam2 0700/1100/1600 +0.0/+1.0/+0.9, cam4 0700 +2.2, rest unchanged, none worse. Letter: PASS.
+- BUT the frame sheet of the 26 extra folds without a trailer label (screenshots/rig_folds_rf2_extras.png): 17 trailers
+  (one a van's ladder rack - a duplicate box), **7 real vehicles dropped** - a school bus (cam4 1600 r4636), a work truck
+  (cam5 0700), labelled-vehicle cam5 0700 r5281, cars on cam2 1600 r12287, cam3 r48122, cam5 1600 r6293 and one dark car
+  on cam2 - and 2 unclear. Precision of the extra folds ~44/53. The 0.3 line was read off the same labelled pool.
+- The 5/95 score rises because the dropped real vehicles happen not to push a cell out of tolerance; deleting a school
+  bus to gain a tenth is the rg1 lesson again. Recommendation: keep 0.5; operator ruling needed to ship 0.3.
