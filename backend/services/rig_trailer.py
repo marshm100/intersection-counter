@@ -9,6 +9,11 @@ The classifier is a logistic regression on the box's car-verifier embedding (the
 L2-normalized), trained on the operator's rig-page answers by scripts/diag_rig/train_trailer.py; it is
 detector-agnostic, so it works on every camera's production detector unchanged. A box without an embedding is
 never dropped and never counts as a tow. Config RIG_TRAILER_DROP (default OFF).
+
+Step 9.168: a second model kind, the CROP classifier on pixels (backend/services/rig_crop.py, a .pt with a .json of
+its threshold and gap beside it). Its box probabilities are precomputed once per window into a per-row sidecar
+<parquet stem>.rig1/p.npy (scripts/build_rig_sidecar.py, stamped with the model's sha) and reach the rule as
+d["p_trailer"]; pass 1 stays from cache and decodes no video.
 """
 from __future__ import annotations
 
@@ -24,15 +29,22 @@ OVERLAP_IOU = 0.2      # at or above: a duplicate / occlusion box, not a rig's s
 
 @dataclass
 class TrailerModel:
-    w: np.ndarray
+    w: np.ndarray | None
     b: float
     thresh: float
     gap: float
     name: str = ""
+    kind: str = "emb"          # "emb": logreg on d["emb"]; "crop": precomputed d["p_trailer"]
 
     def prob(self, emb) -> float:
         z = float(np.dot(self.w, np.asarray(emb, np.float32))) + self.b
         return float(1.0 / (1.0 + np.exp(-z)))
+
+    def box_prob(self, d: dict) -> float | None:
+        """P(towed trailer) of one box, or None when the box has no score (never dropped, never a tow)."""
+        if self.kind == "crop":
+            return d.get("p_trailer")
+        return self.prob(d["emb"]) if d.get("emb") is not None else None
 
 
 def save_model(path, *, w, b: float, thresh: float, gap: float, info: dict) -> None:
@@ -42,6 +54,10 @@ def save_model(path, *, w, b: float, thresh: float, gap: float, info: dict) -> N
 
 def load_model(path) -> TrailerModel:
     p = Path(path)
+    if p.suffix == ".pt":
+        j = json.loads(p.with_suffix(".json").read_text())
+        return TrailerModel(w=None, b=0.0, thresh=float(j["thresh"]), gap=float(j["gap"]), name=model_sha(p),
+                            kind="crop")
     z = np.load(p)
     return TrailerModel(w=z["w"].astype(np.float32), b=float(z["b"]), thresh=float(z["thresh"]),
                         gap=float(z["gap"]), name=model_sha(p))
@@ -65,10 +81,10 @@ def _adjacent(a, b, gap: float) -> bool:
 
 
 def drop_trailer_boxes(dets: list[dict], model: TrailerModel) -> tuple[list[dict], int]:
-    """(kept boxes, number dropped). One frame's boxes; each may carry "emb"."""
+    """(kept boxes, number dropped). One frame's boxes; each may carry "emb" or "p_trailer"."""
     if len(dets) < 2:
         return dets, 0
-    p = [model.prob(d["emb"]) if d.get("emb") is not None else None for d in dets]
+    p = [model.box_prob(d) for d in dets]
     trailer = [q is not None and q >= model.thresh for q in p]
     if not any(trailer):
         return dets, 0

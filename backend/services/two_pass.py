@@ -548,6 +548,25 @@ def _appearance_embeddings(pq):
         stem = stem.split("_", 1)[1]
 
 
+def _rig_crop_probs(pq, model_sha: str):
+    """The crop classifier's per-row P(trailer) sidecar for a detection-cache parquet: <stem>.rig1/p.npy, or the one
+    of the variant an arm's alias was copied from (prefixes stripped one at a time). It must carry model_sha."""
+    from pathlib import Path as _P
+    import numpy as _np_
+    pq = _P(pq)
+    stem = pq.stem
+    while True:
+        d = pq.with_name(stem + ".rig1")
+        if (d / "count.txt").exists():
+            got = (d / "model.txt").read_text().strip()
+            if got != model_sha:
+                raise ValueError(f"RIG_TRAILER_DROP: {d.name} was built by model {got}, not {model_sha}; rebuild it")
+            return _np_.load(d / "p.npy", mmap_mode="r")
+        if "_" not in stem:
+            raise FileNotFoundError(f"RIG_TRAILER_DROP: no .rig1 sidecar for {pq.name} (scripts/build_rig_sidecar.py)")
+        stem = stem.split("_", 1)[1]
+
+
 def _cfg_recovery_guard():
     """The stage-2.5 guards as a recipe value (None when both are off)."""
     from backend import config as c
@@ -566,7 +585,10 @@ def _cfg_rig_trailer():
         return None
     from backend.services.rig_trailer import load_model
     m = load_model(c.RIG_TRAILER_MODEL)
-    return {"model_sha": m.name, "thresh": round(m.thresh, 4), "gap": round(m.gap, 4)}
+    r = {"model_sha": m.name, "thresh": round(m.thresh, 4), "gap": round(m.gap, 4)}
+    if m.kind != "emb":
+        r["kind"] = m.kind          # the crop classifier (Step 9.168): probabilities from the .rig1 sidecar
+    return r
 
 
 def _cfg_confirm_by_position():
@@ -1117,7 +1139,8 @@ def run_pass1(project_id: str, camera_id: int, *, variant: str,
         from backend.services.rig_trailer import load_model
         rig_model = load_model(_c.RIG_TRAILER_MODEL)
         if not cache_exists(pq):
-            raise ValueError("RIG_TRAILER_DROP needs the detection cache and its .ver1 sidecar (pass 1 from cache only)")
+            raise ValueError("RIG_TRAILER_DROP needs the detection cache and its .ver1 or .rig1 sidecar "
+                             "(pass 1 from cache only)")
     out.mkdir(parents=True, exist_ok=True)
     warm_frames = int(PASS1_SEAM_WARMUP_SECONDS * fps)
 
@@ -1330,9 +1353,12 @@ def _pass1_from_cache(pq, out, meta, start_frame, end_frame, warm_frames,
         loop_start = max(start_frame, resume_from - warm_frames)
 
     from backend import config as _c
+    rt = meta.get("rig_trailer")
+    crop_rig = rt is not None and rt.get("kind") == "crop"
     embs = (_appearance_embeddings(pq) if getattr(_c, "TRACKER_APPEARANCE_VETO", False)
-            or meta.get("rig_trailer") is not None else None)
-    reader_iter = DetectionCacheReader(pq).iter_frames(with_rows=embs is not None)
+            or (rt is not None and not crop_rig) else None)
+    rig_p = _rig_crop_probs(pq, rt["model_sha"]) if crop_rig else None
+    reader_iter = DetectionCacheReader(pq).iter_frames(with_rows=embs is not None or rig_p is not None)
     nxt = next(reader_iter, None)
     done = 0
     for fidx in range(loop_start, end_frame):
@@ -1354,6 +1380,10 @@ def _pass1_from_cache(pq, out, meta, start_frame, end_frame, warm_frames,
             for d in dets:
                 e = embs[d["row"]]
                 d["emb"] = e if e.any() else None     # zero row = box too small to embed
+        if rig_p is not None:
+            for d in dets:
+                q = float(rig_p[d["row"]])
+                d["p_trailer"] = None if q != q else q    # NaN = box too small to score
         step(fidx, dets, write=(fidx >= resume_from))
         done += 1
         if done % 5000 == 0:

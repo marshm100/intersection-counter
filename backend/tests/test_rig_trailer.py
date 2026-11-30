@@ -158,3 +158,92 @@ def test_pass1_from_cache_drops_the_trailer_box(tmp_path, monkeypatch):
         assert meta["rig_trailer"]["thresh"] == 0.5 and meta["rig_dropped"] == 40
     finally:
         client.delete(f"/api/projects/{proj}")
+
+
+# ---- Step 9.168: the crop classifier's path (precomputed .rig1 sidecar) -----------------------------------
+
+def _crop_model_file(tmp_path, thresh=0.5, gap=0.5):
+    p = tmp_path / "crop.pt"
+    p.write_bytes(b"weights")
+    p.with_suffix(".json").write_text(f'{{"thresh": {thresh}, "gap": {gap}}}')
+    return p
+
+
+def test_crop_model_reads_the_precomputed_probability(tmp_path):
+    m = RT.load_model(_crop_model_file(tmp_path))
+    assert m.kind == "crop" and m.thresh == 0.5 and m.gap == 0.5 and len(m.name) == 12
+    car, trailer = box(100, 100), box(143, 100)
+    car["p_trailer"], trailer["p_trailer"] = 0.02, 0.97
+    kept, n = RT.drop_trailer_boxes([car, trailer], m)
+    assert kept == [car] and n == 1
+    trailer["p_trailer"] = None                     # unscored box: never dropped
+    assert RT.drop_trailer_boxes([car, trailer], m)[1] == 0
+    trailer["p_trailer"], car["p_trailer"] = 0.97, None   # unscored box is never a tow
+    assert RT.drop_trailer_boxes([car, trailer], m)[1] == 0
+
+
+def test_crop_recipe_records_its_kind(monkeypatch, tmp_path):
+    monkeypatch.setattr(cfg, "RIG_TRAILER_DROP", True)
+    monkeypatch.setattr(cfg, "RIG_TRAILER_MODEL", str(_crop_model_file(tmp_path, thresh=0.9)))
+    r = tp._cfg_rig_trailer()
+    assert r["kind"] == "crop" and r["thresh"] == 0.9
+
+
+def test_crop_is_centred_and_dims_outside_the_box():
+    from backend.services import rig_crop as RC
+    img = np.full((100, 200, 3), 200, np.uint8)
+    c = RC.crop(img, [90, 40, 110, 60], size=44, ctx=2.2)
+    assert c.shape == (44, 44, 3)
+    assert c[22, 22, 0] == 200                       # the box is kept as is
+    assert abs(int(c[2, 2, 0]) - int(200 * RC.DIM)) <= 1   # context is dimmed
+
+
+def test_pass1_from_cache_uses_the_rig1_sidecar(tmp_path, monkeypatch):
+    import shutil
+    from supervision.tracker.byte_tracker.basetrack import BaseTrack
+    import backend.services.detector as det
+    from backend.services.detection_cache import DetectionCacheReader
+    from backend.tests.test_pass1_backfill import _rows
+    from backend.tests.test_two_pass_stage34 import _mk_cam, _mk_video, client
+    proj = client.post("/api/projects", json={"name": "rig-crop-test"}).json()["project_id"]
+    try:
+        vid = tmp_path / "rig.mp4"
+        _mk_video(vid, n_frames=40)
+        _iid, cid = _mk_cam(proj, video={"path": str(vid), "fps": 10.0, "total_frames": 40,
+                                         "file_size_bytes": vid.stat().st_size,
+                                         "recording_start_datetime": "2026-05-12T07:00:00"})
+        monkeypatch.setattr(det, "VehicleDetector", _RigDetector)
+        monkeypatch.setattr(tp, "PASS1_INGEST_CHUNK_SECONDS", 2.0)
+        monkeypatch.setattr(BaseTrack, "_count", 0)
+        tp.run_pass1(proj, cid, variant="study_0700", start_frame=0, end_frame=40)    # flag off: builds the cache
+        rows, meta, d = _rows(proj, cid)
+        assert len(np.unique(rows[:, 0])) == 2
+
+        pq = tp._camera_parquet(proj, cid, "study_0700")
+        n = sum(len(ds) for _f, ds in DetectionCacheReader(pq).iter_frames())
+        p = np.full(n, np.nan, np.float16)
+        for _f, ds in DetectionCacheReader(pq).iter_frames(with_rows=True):
+            rear = min(ds, key=lambda q: q["bbox"][0])
+            for q in ds:
+                p[q["row"]] = 0.99 if q is rear else 0.01
+        mp = _crop_model_file(tmp_path)
+        side = pq.with_name(pq.stem + ".rig1")
+        side.mkdir()
+        np.save(side / "p.npy", p)
+        (side / "count.txt").write_text(str(n))
+        (side / "model.txt").write_text("not-this-one")
+        monkeypatch.setattr(cfg, "RIG_TRAILER_DROP", True)
+        monkeypatch.setattr(cfg, "RIG_TRAILER_MODEL", str(mp))
+        monkeypatch.setattr(BaseTrack, "_count", 0)
+        shutil.rmtree(d)
+        with pytest.raises(ValueError, match="rebuild"):            # a sidecar from another model is refused
+            tp.run_pass1(proj, cid, variant="study_0700", start_frame=0, end_frame=40)
+        (side / "model.txt").write_text(RT.model_sha(mp))
+        monkeypatch.setattr(BaseTrack, "_count", 0)
+        shutil.rmtree(d, ignore_errors=True)
+        tp.run_pass1(proj, cid, variant="study_0700", start_frame=0, end_frame=40)
+        rows, meta, _d = _rows(proj, cid)
+        assert len(np.unique(rows[:, 0])) == 1 and rows[:, 2].min() > 60
+        assert meta["rig_trailer"]["kind"] == "crop" and meta["rig_dropped"] == 40
+    finally:
+        client.delete(f"/api/projects/{proj}")

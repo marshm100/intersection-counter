@@ -127,3 +127,32 @@ yes/no page, about 300 crops for the first batch. Nothing is asked for before th
   curve is still short of the bar, the planned crop classifier on pixels (a small CNN on the rear-box crops) is the
   next feature, not more embedding tuning. (3) A per-track decision (mean box probability, which ranks well) is a
   different route: it acts after tracking, so it needs the operator's ruling against "fix tracking, not counts".
+
+## BUILT 2026-11-29 (Step 9.168): the crop classifier on PIXELS, held out by window; NO model saved yet
+- Bad news first: **recall per box is under half (0.43 at the 0.95 bar), so a trailer TRACK keeps most of its boxes.**
+  Whether dropping 43% of a trailer's boxes stops it being tracked and counted is unmeasured; only the fleet and a
+  frame sheet will say. Two held-out windows sit just under 0.95 on their own (cam2 1600 0.94, cam4 1100 0.92), and
+  the "rand" negatives are UNJUDGED (some of the 10 called trailer may be real trailers the miner never paired).
+- Crops: scripts/diag_rig/cut_crops.py (per judged window: up to 40 detector boxes per rear and front track, plus
+  3,000 random boxes adjacent to another box and not on any lockstep rear track; square crop 2.2x the box's longer
+  edge, 128 px, outside the box dimmed to 0.5 so the net knows which object it judges - a tow's crop shows its
+  trailer too). Sample: screenshots/rig_crops_cam4_0700_sample.png. 38,361 boxes, 2,256 trailer.
+- Net: backend/services/rig_crop.py, osnet_x1_0 from the local MSMT17 start (no download) + one logit, fine-tuned end
+  to end (scripts/diag_rig/train_crop.py, 6 epochs, balanced batches, flip/brightness/shift). ~8-10 min per fold.
+  Held-out probabilities: rig_labels/crops/heldout_p.npz. Log runs/rig_crop_cv1.log.
+  | box threshold | judged P | R | +rand P | front (tow) boxes called trailer, of 10,359 | rand called, of 18,000 |
+  |---|---|---|---|---|---|
+  | 0.50 | 0.88 | 0.59 | 0.87 | 90 | 33 |
+  | 0.90 | 0.92 | 0.52 | 0.91 | 47 | 18 |
+  | 0.95 | 0.94 | 0.49 | 0.93 | 37 | 14 |
+  | 0.98 | 0.96 | 0.43 | 0.95 | 20 | 10 |
+  | 0.99 | 0.97 | 0.38 | 0.97 | 10 | 7 |
+  At 0.98 per held-out window (box P / R): cam2 0700 0.97/0.65, cam2 1100 1.00/0.39, cam2 1600 0.94/0.53,
+  cam4 0700 0.95/0.26, cam4 1100 0.92/0.38, cam4 1600 -/0 (1 trailer). Embeddings at the nearest precision: 0.82/0.12.
+- Pass-1 path: a per-row sidecar <stem>.rig1/p.npy (scripts/build_rig_sidecar.py PROJ CAM VARIANT [MODEL]; scores
+  only boxes within 1.0 box sizes of another; stamped with the model sha, refused at pass 1 on mismatch). The rule
+  reads d["p_trailer"]; load_model on a .pt (+ .json thresh/gap) gives kind "crop"; the recipe records kind.
+  Chosen over decoding at pass 1: built once per window, every arm regen stays from cache. 4 new tests; 1396 passing.
+- NEXT: (a) rig2's answers (0/308 at commit) -> cut_crops.py for its 11 windows, re-run train_crop.py --dry on
+  rig1+rig2 (cams 1/3/5 are then the first truly new cameras); (b) on the bar: train_crop.py without --dry (saves
+  models/rig_trailer_crop.pt + .json, gap 0.5 must be added to the .json), build .rig1 sidecars, arm regen, fleet.
