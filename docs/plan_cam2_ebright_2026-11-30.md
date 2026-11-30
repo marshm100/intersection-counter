@@ -41,3 +41,10 @@ Ground truth is needed and the instruments exist: an event-audit batch of ~40 co
 (scripts/audit_sample.py samples strata, not a movement - add a movement filter), judged by the operator on
 /static/audit.html (correct / wrong movement / not in the intersection / double). The verdict mix says which mechanism
 makes the +54% and therefore which fix. Only then build.
+
+## Audit batch ebr1 (Step 9.178) - waiting on the operator
+- 40 counted cam2 study_0700 28->29 events from rf1 (the shipped default), drawn UNIFORMLY from the 259-event pool
+  (full 119 / exit_only 121 / entry_only 15 / no_crossing 4); in the batch: full 19, exit_only 19, entry_only 2.
+  Built by AUDIT_OD=28-29 AUDIT_WINDOWS=2:study_0700 AUDIT_N=40 scripts/audit_sample.py ebr1 rf1.
+- Judge at http://127.0.0.1:5000/static/audit.html?batch=ebr1 (serve.bat). Expect about a third not-correct
+  (ref 167 vs ours 258). Read out: scripts/audit_report.py ebr1 - verdict mix by gate tag says which mechanism.

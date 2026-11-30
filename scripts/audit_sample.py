@@ -7,9 +7,13 @@ fixed-seed random sample is drawn per gate tag (full journeys as the control, th
 as the suspects), avoiding the journey-label clip minutes. Each item keeps the track (from the
 arm's linked dump) and a plain claim for the page.
 Usage: .venv/Scripts/python.exe -X utf8 scripts/audit_sample.py BATCH [STEM]
+ONE MOVEMENT (2026-11-30, cam2 EB right; docs/plan_cam2_ebright_2026-11-30.md): env AUDIT_OD=28-29
+AUDIT_WINDOWS=2:study_0700 AUDIT_N=40 draws AUDIT_N events of that origin->destination UNIFORMLY (all gate tags
+together), so the verdict mix estimates the share of that cell's count that is real.
 """
 from __future__ import annotations
 
+import os
 import random
 import sqlite3
 import sys
@@ -73,6 +77,9 @@ def main() -> int:
     batch = sys.argv[1]
     stem = sys.argv[2] if len(sys.argv) > 2 else "fr3"
     rng = random.Random(20261001)
+    od_only = tuple(int(x) for x in os.environ["AUDIT_OD"].split("-")) if os.environ.get("AUDIT_OD") else None
+    windows = ([(int(c), w) for c, w in (a.split(":") for a in os.environ["AUDIT_WINDOWS"].split(","))]
+               if os.environ.get("AUDIT_WINDOWS") else WINDOWS)
     con = sqlite3.connect(f"file:data/projects/{ej.PROJ}/project.db?mode=ro", uri=True)
     legname = {lid: card for lid, card in con.execute("SELECT leg_id, cardinal_direction FROM legs")}
     clip_spans = defaultdict(list)
@@ -80,7 +87,7 @@ def main() -> int:
         clip_spans[c["camera_id"]].append((c["start_frame"], c["end_frame"]))
     pool = defaultdict(list)          # (cam, tag) -> candidate events
     rows_of = {}
-    for cam, window in WINDOWS:
+    for cam, window in windows:
         vid, chash, fps = con.execute("SELECT video_id, content_hash, fps FROM videos "
                                       "WHERE camera_id=?", (cam,)).fetchone()
         db, rows = ej.locate(stem, {}, cam, window, chash)
@@ -98,10 +105,19 @@ def main() -> int:
                 "WHERE e.camera_id=? AND COALESCE(e.rejected,0)=0", (cam,)):
             if any(a - 300 <= sf <= b + 300 for a, b in clip_spans[cam]):
                 continue
+            if od_only is not None and (o, de) != od_only:
+                continue
             tag = gtag or "unknown"
             pool[(cam, tag)].append(dict(cam=cam, window=window, vid=vid, fps=fps, t=int(t),
                                          o=o, de=de, mv=mv, src=src, tag=tag, go=go, gd=gd))
     n = 0
+    if od_only is not None:
+        evs = [e for k in sorted(pool) for e in pool[k]]
+        for ev in rng.sample(evs, min(int(os.environ.get("AUDIT_N", 40)), len(evs))):
+            n += add_event(batch, ev, rows_of[(ev["cam"], ev["window"])], legname)
+        print(f"{od_only} pool {len(evs)} by tag", {k[1]: len(v) for k, v in pool.items()})
+        print(f"{n} items in batch {batch}")
+        return 0
     for (cam, tag), evs in sorted(pool.items()):
         k = PER_TAG.get(tag, 4)
         for ev in rng.sample(evs, min(k, len(evs))):
