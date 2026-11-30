@@ -48,3 +48,23 @@ makes the +54% and therefore which fix. Only then build.
   Built by AUDIT_OD=28-29 AUDIT_WINDOWS=2:study_0700 AUDIT_N=40 scripts/audit_sample.py ebr1 rf1.
 - Judge at http://127.0.0.1:5000/static/audit.html?batch=ebr1 (serve.bat). Expect about a third not-correct
   (ref 167 vs ours 258). Read out: scripts/audit_report.py ebr1 - verdict mix by gate tag says which mechanism.
+
+## ebr1 ANSWERED 2026-11-30 (Step 9.179) - the extra EB-right counts are tracker THEFT
+- 40/40 judged by the operator: **32 correct, 8 "the box jumps between cars (one id rides two vehicles)"**, 0 wrong
+  movement, 0 not-in-intersection, 0 double. By gate tag: full 15/19 correct (4 theft), exit_only 16/19 (3), entry_only
+  1/2 (1). Theft is in every decision path - it is upstream of counting, in the tracker.
+- 20% of 258 = ~52 fake EB-right counts at 0700 (binomial 95% range ~23-90) against an excess of 91: theft is the
+  mechanism, possibly with part of the excess still unexplained.
+- What the 8 thefts look like on the track (scripts in the session scratchpad; per-track max one-frame jump, heading
+  turn, width log-ratio, x reversals): NO clean single signal. They are SMOOTH slides - jumps 0.4-0.8 box widths on 5 of
+  8 - and LONG (5 of 8 at 720-833 frames, correct median ~300), with frame-to-frame width changes >= 0.56 log on all 8
+  (but correct tracks reach 1.04). The box slides car to car along the queue at the far-left (south-leg mouth, cones).
+- Theft tracks (cam2 study_0700, rf1 linked dump): 3661 7084 3024 6944 4900 5281 9966 796. Correct: the other 32 ebr1.
+
+## NEXT (a tracker arm, not a count patch - memory "fix tracking inside the box")
+- History to read first: arm av1 (TRACKER_APPEARANCE_VETO, same-car check by verifier embedding) failed on cam2
+  (16:00 net -378, docs/plan_basis_2026-09-11.md ~line 3689); arm pf1 recovery patience in frames (cam2 25 fps);
+  THEFT_SPLIT (linker) cuts a different pattern (follow away, slow at a small box, come back).
+- Instrument: scripts/research_tracker_break.py (one track per vehicle vs detection chains; "THEFT" counts) on cam2
+  0700 - check it sees these 8; if not, the chains miss the slow queue slide and that is the first thing to fix.
+- Bar: chains THEFT on every cam2 window falls, then fleet vs 92.10 on the letter + 5/95 per window.
