@@ -7,8 +7,9 @@ this one. Reported per BOX (the grain the pass-1 rule decides on) in train_trail
   judged   rear + front boxes only (train_trailer.py's population)
   +rand    with the random adjacent boxes (unjudged, assumed not trailer) - closer to what the rule sees at pass 1
 Threshold = the lowest whose pooled held-out +rand box precision >= PREC. Then fit on everything and save.
-usage: .venv/Scripts/python.exe scripts/diag_rig/train_crop.py [OUT=models/rig_trailer_crop.pt] [--dry]
-env EPOCHS=6 PREC=0.95 BATCH=128 LR=3e-4 FOLDS=all|cam4_study_0700,...
+usage: .venv/Scripts/python.exe scripts/diag_rig/train_crop.py [OUT=models/rig_trailer_crop.pt] [--dry] [--reuse]
+  --reuse  take the held-out probabilities from heldout_p.npz (same boxes) instead of re-fitting every fold
+env EPOCHS=6 PREC=0.95 BATCH=128 LR=3e-4 GAP=0.5 FOLDS=all|cam4_study_0700,...
 """
 import os, sys, glob, time
 from pathlib import Path
@@ -70,6 +71,12 @@ def predict(net, idx: np.ndarray) -> np.ndarray:
 
 P = np.full(len(Y), np.nan)
 folds = sorted(set(W)) if os.environ.get('FOLDS', 'all') == 'all' else os.environ['FOLDS'].split(',')
+HP = 'data/projects/97a7849a/rig_labels/crops/heldout_p.npz'
+if '--reuse' in sys.argv:
+    h = np.load(HP)
+    if len(h['y']) != len(Y) or (h['track'] != T).any() or (h['y'] != Y).any():
+        raise SystemExit(f'--reuse: {HP} was cut from other boxes; re-run without --reuse')
+    P = h['p'].astype(float); folds = []
 for w in folds:
     t0 = time.time(); te = W == w
     if Y[~te].sum() == 0: continue
@@ -77,7 +84,8 @@ for w in folds:
     P[te] = predict(net, np.where(te)[0])
     print(f'  fold {w}: {time.time() - t0:.0f} s', flush=True)
     del net; torch.cuda.empty_cache()
-np.savez('data/projects/97a7849a/rig_labels/crops/heldout_p.npz', p=P, y=Y, role=ROLE, track=T, w=W)
+if folds:
+    np.savez(HP, p=P, y=Y, role=ROLE, track=T, w=W)
 
 
 def stats(t, sel):
@@ -94,7 +102,7 @@ for t in (0.5, 0.7, 0.8, 0.9, 0.95, 0.98, 0.99):
 thr = next((t for t in np.arange(0.5, 0.9995, 0.005) if stats(t, ok)[0] >= PREC), 0.999)
 print(f'threshold {thr:.3f} (lowest with pooled held-out +rand box precision >= {PREC})')
 print(f'{"held-out window":17s} {"box P":>6s} {"box R":>6s} {"trk P":>6s} {"trk R":>6s}  trailers  front called  rand called')
-for w in folds + ['ALL']:
+for w in (folds or sorted(set(W[~np.isnan(P)]))) + ['ALL']:
     sel = ok & ((W == w) if w != 'ALL' else True)
     bp, br = stats(thr, sel)
     tp = fp = tpos = 0
@@ -108,5 +116,5 @@ if '--dry' not in sys.argv:
     net = fit(np.arange(len(Y)))
     Path(OUT).parent.mkdir(parents=True, exist_ok=True)
     torch.save(net.state_dict(), OUT)
-    Path(OUT).with_suffix('.json').write_text(f'{{"thresh": {thr:.3f}, "boxes": {len(Y)}, "trailer_boxes": {int(Y.sum())}}}')
+    Path(OUT).with_suffix('.json').write_text(f'{{"thresh": {thr:.3f}, "gap": {float(os.environ.get("GAP", 0.5))}, "boxes": {len(Y)}, "trailer_boxes": {int(Y.sum())}}}')
     print('saved', OUT)

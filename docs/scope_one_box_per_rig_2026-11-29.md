@@ -156,3 +156,17 @@ yes/no page, about 300 crops for the first batch. Nothing is asked for before th
 - NEXT: (a) rig2's answers (0/308 at commit) -> cut_crops.py for its 11 windows, re-run train_crop.py --dry on
   rig1+rig2 (cams 1/3/5 are then the first truly new cameras); (b) on the bar: train_crop.py without --dry (saves
   models/rig_trailer_crop.pt + .json, gap 0.5 must be added to the .json), build .rig1 sidecars, arm regen, fleet.
+
+## ARM rg1 IN FLIGHT 2026-11-29 (Step 9.169): model saved, pass-1 regen running, fleet NOT yet run
+- rig2 still unanswered (0/308), so the model is rig1-only: models/rig_trailer_crop.pt (sha 169254df7918, gitignored,
+  local only) + .json {thresh 0.98, gap 0.5}. train_crop.py --reuse took rig1's held-out probabilities (same boxes)
+  instead of re-fitting 6 folds (~54 min saved) and now writes gap itself. Log runs/rig_crop_fit1.log. Track-level line:
+  only 9% of trailer tracks have a MEAN box probability >= 0.98.
+- Regen: runs/rig1_arm/rg1_regen.sh (4 lanes; .rig1 sidecar per window, then retrack_default_tracker.py -> rg1_<variant>
+  with RIG_TRAILER_DROP=1). Old rg1_ aliases from 2026-09 existed for cam4/cam5 1600: parquets checked byte-identical
+  to study_*, so reuse is sound. Progress in runs/rig1_arm/all.log.
+- First results, bad news first: **very few boxes dropped** - cam4 1600 31 boxes (~6 runs), cam5 0700 30 boxes (~12
+  runs) of 0.5-0.7 M rows. On cam5 (UNSEEN camera) **2 of 5 zoomed drops are real vehicles** (an emergency vehicle's
+  rear, a Jeep with a spare tyre; screenshots/rig_drops_cam5_0700_zoom.png). cam4 1600's 24 sampled drops are all
+  trailers. At ~1-20 boxes per trailer a track survives the gap; expect the fleet near-neutral. Frame sheets:
+  scripts/diag_rig/drop_sheet.py CAM VARIANT [N] [--list] (replays the rule offline from cache + sidecar).

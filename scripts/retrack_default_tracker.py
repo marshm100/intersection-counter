@@ -70,7 +70,7 @@ def main() -> int:
     rows = int((tracks_dir(dst) / "count.txt").read_text())
     print(f"pass-1 cam{cam} {new}: {rows} rows in {time.time() - t:.0f}s; recipe "
           + ", ".join(f"{k}={tm.get(k)}" for k in ("backend", "match", "activation", "bbox_buffer",
-                                                    "position_recovery", "fuse_score")), flush=True)
+                                                    "position_recovery", "fuse_score", "rig_dropped")), flush=True)
     return 0
 
 
