@@ -1,0 +1,52 @@
+# Arm rf1 — one count per rig, decided per TRACK (2026-11-30)
+
+## 1. Requirement
+- **Failure:** a towed trailer gets its own detector box, is tracked, and is counted as a second vehicle of the tow's
+  movement. 117 trailer rear tracks judged on video by the operator (rig1 + rig2, all 5 cameras), each one an extra count.
+- **Ruling:** operator 2026-11-30, asked whether to build a per-track rule after tracking against "fix tracking inside
+  the box, not count patches": **"Yes, build it"**. Task #2 one box per rig, route 1 (pass-1 box drop) closed in Step 9.171.
+- **Physics:** a trailer is a rigid body hitched to the tow: same path, same moment, fixed gap, never moving on its own.
+  The classifier only says WHICH of a lockstep pair is the trailer; the lockstep itself is seen motion of that vehicle.
+- **Raw video + calibration alone:** yes. The model is trained on dev labels once and ships as a file, like the detector.
+
+## 2. Delete
+- RIG_TRAILER_DROP (pass-1 box drop): config, the pass-1 hooks and .rig1 loader in two_pass.py, drop_trailer_boxes,
+  the embedding-logreg model kind, scripts/build_rig_sidecar.py, scripts/diag_rig/train_trailer.py,
+  scripts/diag_rig/drop_sheet.py, their tests. Camera-held-out box recall 0.09 at P 0.95: it cannot move a track.
+- The lockstep test in scripts/diag_rig/mine_candidates.py moves into backend/services/rig_trailer.py (one copy).
+- Add-back expected ~0 %.
+
+## 3. Simplify
+- Constants: the lockstep test's own (from mine_candidates, unchanged; not new), RIG_FOLD_P = 0.5 (track mean, from the
+  camera-held-out curve: 53/53 right), RIG_FOLD_BOXES = 16 crops per rear track. Model threshold/gap files unused.
+
+## 4. Accelerate
+- Slowest stage: decoding the rear tracks' frames in pass 2 (up to ~2,200 rear tracks on cam3). Frames read in order
+  (grab, not seek); per-track means cached per (window, model sha) so a fleet re-run decodes nothing.
+
+## 5. Automate
+- Nothing yet.
+
+## Gate (declared before scoring)
+- ARM rf1: RIG_TRACK_FOLD=1 with RIG_TRAILER_MODEL=models/rig_trailer_crop2_nocam{cam}.pt — every camera scored by a
+  model that never saw it (the honest blank-site number). Base: the shipped default, live 91.88 / 91.91 (ey2).
+- PASS: G-DEF-1 letter (fleet rises; no camera mean falls > 1.0; no window falls > 3.0) on held-out-camera models.
+- Also: frame sheet of folded rear tracks on the unseen-camera-heaviest windows (cam3 0600, cam5 1600): count wrong folds.
+- Known risks: the 0.5 line was set on the MINED candidates (ranked trailer-looking); the full lockstep population is
+  ~10x larger and mostly real cars side by side or following. cam3 has 3 judged trailers.
+- Ship model (if PASS + operator go): a fit on all 5 cameras.
+
+## Review date
+2027-02-28.
+
+## BUILT 2026-11-30 (Step 9.172) - fleet NOT yet run
+- backend/services/rig_trailer.py rewritten (lockstep_pairs moved in from mine_candidates.py, sample_boxes,
+  iter_frames, score_tracks, rig_fold_pass); hook LAST in two_pass.run_pass2 after the mouth from motion
+  (stats["rig_fold"]; cache <workdir>/rigfold_cam{cam}_{variant}.json). Config RIG_TRACK_FOLD (off), RIG_TRAILER_MODEL
+  (may hold {cam}), RIG_FOLD_P 0.5, RIG_FOLD_BOXES 16.
+- Deleted: RIG_TRAILER_DROP + pass-1 hooks + .rig1 loader + drop_trailer_boxes + emb model kind,
+  scripts/build_rig_sidecar.py, scripts/diag_rig/train_trailer.py, scripts/diag_rig/drop_sheet.py, their tests.
+  New: scripts/diag_rig/fold_sheet.py (dry run on a copy of ey2's DB + frame sheet). Suite 1392 passing.
+- Dry runs on ey2 with held-out-camera models (fold_sheet.py): cam4 0700 475 pairs / 10 folds (42 s);
+  cam3 0600 2231 pairs / **0 folds** (154 s); cam5 1600 853 pairs / 9 folds (52 s), **9 of 9 real trailers on video**
+  (screenshots/rig_folds_cam5_study_1600.png). Small: ~10 folds per window will move the fleet by tenths at most.

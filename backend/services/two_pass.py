@@ -548,25 +548,6 @@ def _appearance_embeddings(pq):
         stem = stem.split("_", 1)[1]
 
 
-def _rig_crop_probs(pq, model_sha: str):
-    """The crop classifier's per-row P(trailer) sidecar for a detection-cache parquet: <stem>.rig1/p.npy, or the one
-    of the variant an arm's alias was copied from (prefixes stripped one at a time). It must carry model_sha."""
-    from pathlib import Path as _P
-    import numpy as _np_
-    pq = _P(pq)
-    stem = pq.stem
-    while True:
-        d = pq.with_name(stem + ".rig1")
-        if (d / "count.txt").exists():
-            got = (d / "model.txt").read_text().strip()
-            if got != model_sha:
-                raise ValueError(f"RIG_TRAILER_DROP: {d.name} was built by model {got}, not {model_sha}; rebuild it")
-            return _np_.load(d / "p.npy", mmap_mode="r")
-        if "_" not in stem:
-            raise FileNotFoundError(f"RIG_TRAILER_DROP: no .rig1 sidecar for {pq.name} (scripts/build_rig_sidecar.py)")
-        stem = stem.split("_", 1)[1]
-
-
 def _cfg_recovery_guard():
     """The stage-2.5 guards as a recipe value (None when both are off)."""
     from backend import config as c
@@ -576,19 +557,6 @@ def _cfg_recovery_guard():
         return None
     return {"held_iou": held, "reverse_deg": deg,
             "reverse_jump": float(getattr(c, "TRACKER_RECOVERY_REVERSE_JUMP", 0.15))}
-
-
-def _cfg_rig_trailer():
-    """One box per rig as a recipe value (None when off): the model file's hash, threshold and gap."""
-    from backend import config as c
-    if not getattr(c, "RIG_TRAILER_DROP", False):
-        return None
-    from backend.services.rig_trailer import load_model
-    m = load_model(c.RIG_TRAILER_MODEL)
-    r = {"model_sha": m.name, "thresh": round(m.thresh, 4), "gap": round(m.gap, 4)}
-    if m.kind != "emb":
-        r["kind"] = m.kind          # the crop classifier (Step 9.168): probabilities from the .rig1 sidecar
-    return r
 
 
 def _cfg_confirm_by_position():
@@ -632,11 +600,11 @@ PASS1_RESUME_KEYS = ("format", "frames", "backend", "nms_iou",
                      "lost_buffer", "emergence_guard",
                      "fuse_score", "position_recovery", "recovery_min_iou",
                      "recovery_guard", "kf_vel_std", "confirm_by_position", "edge_exit",
-                     "dup_box_iou", "stack_iou", "weak_birth", "recovery_geom", "rig_trailer")
+                     "dup_box_iou", "stack_iou", "weak_birth", "recovery_geom")
 # Keys added after dumps already existed on disk. A dump written before a key
 # existed was built at the then-defaults, so its ABSENCE is not a mismatch;
 # a present-but-different value still is.
-PASS1_RESUME_KEYS_ADDED = ("recovery_geom", "rig_trailer")
+PASS1_RESUME_KEYS_ADDED = ("recovery_geom",)
 
 
 def _tracks_from_rows(rows: np.ndarray) -> dict:
@@ -1131,16 +1099,7 @@ def run_pass1(project_id: str, camera_id: int, *, variant: str,
         "recovery_geom": (_cfg_recovery_geom()
                           if tracker_backend == "bytetrack" and _cfg_position_recovery()
                           else None),
-        "rig_trailer": _cfg_rig_trailer(),
     }
-    rig_model = None
-    if meta["rig_trailer"] is not None:
-        from backend import config as _c
-        from backend.services.rig_trailer import load_model
-        rig_model = load_model(_c.RIG_TRAILER_MODEL)
-        if not cache_exists(pq):
-            raise ValueError("RIG_TRAILER_DROP needs the detection cache and its .ver1 or .rig1 sidecar "
-                             "(pass 1 from cache only)")
     out.mkdir(parents=True, exist_ok=True)
     warm_frames = int(PASS1_SEAM_WARMUP_SECONDS * fps)
 
@@ -1198,11 +1157,6 @@ def run_pass1(project_id: str, camera_id: int, *, variant: str,
     def _step(fidx: int, dets: list, write: bool = True) -> None:
         if nms_iou is not None and len(dets) > 1:
             dets = _class_agnostic_nms(dets, float(nms_iou))
-        if rig_model is not None:
-            from backend.services.rig_trailer import drop_trailer_boxes
-            dets, n_rig = drop_trailer_boxes(dets, rig_model)
-            if write:
-                state["rig_dropped"] = state.get("rig_dropped", 0) + n_rig
         if buf != 1.0 and dets:
             inflated = []
             for d in dets:
@@ -1265,8 +1219,6 @@ def run_pass1(project_id: str, camera_id: int, *, variant: str,
     ev = getattr(getattr(be, "bot", None), "emergence_vetoes", None)
     if ev is not None:
         meta["emergence_vetoes"] = int(ev)
-    if rig_model is not None:
-        meta["rig_dropped"] = int(state.get("rig_dropped", 0))     # boxes dropped by this run (a resume counts its part)
     # Weak-box birth back-fill joins the dump.
     if state.get("bf_on") and state["mm"] is not None:
         _save_backfill(out, state["bf"])
@@ -1353,12 +1305,8 @@ def _pass1_from_cache(pq, out, meta, start_frame, end_frame, warm_frames,
         loop_start = max(start_frame, resume_from - warm_frames)
 
     from backend import config as _c
-    rt = meta.get("rig_trailer")
-    crop_rig = rt is not None and rt.get("kind") == "crop"
-    embs = (_appearance_embeddings(pq) if getattr(_c, "TRACKER_APPEARANCE_VETO", False)
-            or (rt is not None and not crop_rig) else None)
-    rig_p = _rig_crop_probs(pq, rt["model_sha"]) if crop_rig else None
-    reader_iter = DetectionCacheReader(pq).iter_frames(with_rows=embs is not None or rig_p is not None)
+    embs = (_appearance_embeddings(pq) if getattr(_c, "TRACKER_APPEARANCE_VETO", False) else None)
+    reader_iter = DetectionCacheReader(pq).iter_frames(with_rows=embs is not None)
     nxt = next(reader_iter, None)
     done = 0
     for fidx in range(loop_start, end_frame):
@@ -1380,10 +1328,6 @@ def _pass1_from_cache(pq, out, meta, start_frame, end_frame, warm_frames,
             for d in dets:
                 e = embs[d["row"]]
                 d["emb"] = e if e.any() else None     # zero row = box too small to embed
-        if rig_p is not None:
-            for d in dets:
-                q = float(rig_p[d["row"]])
-                d["p_trailer"] = None if q != q else q    # NaN = box too small to score
         step(fidx, dets, write=(fidx >= resume_from))
         done += 1
         if done % 5000 == 0:
@@ -1978,6 +1922,20 @@ def run_pass2(project_id: str, camera_id: int, *, variant: str,
             stats["mouth_from_motion"] = _mm
         logger.info("two-pass cam%s %s: mouth from motion %s", camera_id,
                     variant, stats["mouth_from_motion"])
+
+    # ONE COUNT PER RIG (arm rf1, flag-gated, 2026-11-30): a towed trailer's
+    # own track is folded into its tow. LAST, after the mouth from motion,
+    # whose decided movements the lockstep test compares.
+    if getattr(_cfg, "RIG_TRACK_FOLD", False):
+        from backend.services.rig_trailer import rig_fold_pass
+        _rf = rig_fold_pass(
+            out_db, camera_id, rows, video["path"],
+            str(_cfg.RIG_TRAILER_MODEL).format(cam=camera_id),
+            p_fold=float(_cfg.RIG_FOLD_P), n_boxes=int(_cfg.RIG_FOLD_BOXES),
+            cache_path=Path(workdir) / f"rigfold_cam{camera_id}_{variant}.json")
+        stats["rig_fold"] = {k: v for k, v in _rf.items() if k != "folds"}
+        logger.info("two-pass cam%s %s: rig fold %s", camera_id, variant,
+                    stats["rig_fold"])
 
     result = {
         "camera_id": camera_id, "intersection_id": intersection_id,

@@ -787,13 +787,15 @@ TRACKER_APPEARANCE_VETO = _os.environ.get("TRACKER_APPEARANCE_VETO", "0") == "1"
 TRACKER_APPEARANCE_THRESH = float(_os.environ.get("TRACKER_APPEARANCE_THRESH", "0.482"))
 TRACKER_APPEARANCE_NEAR_W = 2.0
 TRACKER_APPEARANCE_MEM_S = 0.5
-# ONE BOX PER RIG (2026-11-29, Task #2; docs/scope_one_box_per_rig_2026-11-29.md; 0 = off, under test).
-# At pass 1, before tracking, drop a box the trailer classifier (backend/services/rig_trailer.py, a logistic
-# regression on the box's car-verifier embedding trained on the operator's rig-page answers by
-# scripts/diag_rig/train_trailer.py) calls a towed trailer when it sits directly behind a box it does not.
-# The model file carries its threshold and adjacency gap. Needs the .ver1 sidecar; pass 1 from cache only.
-RIG_TRAILER_DROP = _os.environ.get("RIG_TRAILER_DROP", "0") == "1"
-RIG_TRAILER_MODEL = _os.environ.get("RIG_TRAILER_MODEL", "models/rig_trailer.npz")
+# ONE COUNT PER RIG (arm rf1, 2026-11-30; docs/plan_rig_track_fold_2026-11-30.md; operator ruling "Yes, build it";
+# 0 = off, under test). LAST in pass 2: of two counted tracks of the same movement riding in lockstep, the rear one is
+# rejected when the trailer crop classifier (backend/services/rig_crop.py) averages >= RIG_FOLD_P over RIG_FOLD_BOXES
+# of its boxes cut from the video (backend/services/rig_trailer.py). RIG_TRAILER_MODEL may hold {cam} (the arm's
+# held-out-camera models). Replaces the pass-1 per-box drop RIG_TRAILER_DROP (deleted).
+RIG_TRACK_FOLD = _os.environ.get("RIG_TRACK_FOLD", "0") == "1"
+RIG_TRAILER_MODEL = _os.environ.get("RIG_TRAILER_MODEL", "models/rig_trailer_crop2.pt")
+RIG_FOLD_P = 0.5
+RIG_FOLD_BOXES = 16
 # RETIRE THE TWIN (2026-10-11, arm dt1; docs/plan_basis_2026-09-11.md "ARM dt1 DECLARED"; 0 = off).
 # Two confirmed tracks that both took a box this frame, the smaller box at least CONTAIN inside the
 # larger and IoU >= IOU, for FRAMES consecutive frames, are two ids on one car (measurement rd1: the

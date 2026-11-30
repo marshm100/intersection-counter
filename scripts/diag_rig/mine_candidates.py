@@ -75,34 +75,8 @@ class Win:
         return out
 
     def lockstep_pairs(self):
-        span = {t: (a[0, 1], a[-1, 1]) for t, a in self.seg.items()}
-        ids = sorted(self.seg, key=lambda t: span[t][0]); hits = []
-        for i, a in enumerate(ids):
-            for b in ids[i + 1:]:
-                if span[b][0] > span[a][1]: break
-                if self.ev[a] != self.ev[b]: continue
-                A, B = self.seg[a], self.seg[b]
-                c, ia, ib = np.intersect1d(A[:, 1], B[:, 1], return_indices=True)
-                if len(c) < 10 or len(c) < 0.5 * min(len(A), len(B)): continue
-                pa, pb = A[ia], B[ib]
-                x1 = np.maximum(pa[:, 2] - pa[:, 4] / 2, pb[:, 2] - pb[:, 4] / 2); x2 = np.minimum(pa[:, 2] + pa[:, 4] / 2, pb[:, 2] + pb[:, 4] / 2)
-                y1 = np.maximum(pa[:, 3] - pa[:, 5] / 2, pb[:, 3] - pb[:, 5] / 2); y2 = np.minimum(pa[:, 3] + pa[:, 5] / 2, pb[:, 3] + pb[:, 5] / 2)
-                inter = np.clip(x2 - x1, 0, None) * np.clip(y2 - y1, 0, None)
-                if np.median(inter / (pa[:, 4] * pa[:, 5] + pb[:, 4] * pb[:, 5] - inter)) >= 0.2: continue
-                s = np.minimum(np.sqrt(pa[:, 4] * pa[:, 5]), np.sqrt(pb[:, 4] * pb[:, 5]))
-                g = np.maximum(np.abs(pa[:, 2] - pb[:, 2]) - (pa[:, 4] + pb[:, 4]) / 2,
-                               np.abs(pa[:, 3] - pb[:, 3]) - (pa[:, 5] + pb[:, 5]) / 2) / s
-                if abs(np.median(g)) > 0.5 or np.percentile(g, 90) - np.percentile(g, 10) >= 1.0: continue
-                va = np.hypot(*np.diff(pa[:, 2:4], axis=0).T) / np.diff(c)
-                vb = np.hypot(*np.diff(pb[:, 2:4], axis=0).T) / np.diff(c)
-                m = va > 1.0
-                if m.sum() < 5 or np.median(vb[m] / va[m]) < 0.7: continue
-                # rear = the one behind along the front's motion
-                v = np.median(np.diff(pa[:, 2:4], axis=0), 0)
-                ahead = np.median((pa[:, 2:4] - pb[:, 2:4]) @ v)
-                front, rear = (a, b) if ahead > 0 else (b, a)
-                hits.append((front, rear, c))
-        return hits
+        from backend.services.rig_trailer import lockstep_pairs
+        return lockstep_pairs(self.seg, self.ev)
 
     def crop(self, front, rear, shared):
         """two frames (1/4 and 3/4 of the shared life) side by side, union box padded."""
