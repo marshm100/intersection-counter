@@ -32,6 +32,9 @@ def main() -> int:
     n_cells = n_fail = 0
     for cam, w in WINDOWS:
         db = BASE / f"{stem}_cam{cam}_{pre}{w}.db"
+        if not db.exists():
+            print(f"== cam{cam} {w}: NO DB ({db.name}) - window skipped")
+            continue
         lo, hi = site["windows"][w]
         minutes = [dtime(h, m) for h in range(lo, hi) for m in range(60)]
         leg_dir = leg_dir_for(CORRIDOR, cam, site)
