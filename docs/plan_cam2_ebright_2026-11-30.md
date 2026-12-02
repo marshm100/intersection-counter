@@ -198,3 +198,25 @@ Of the 229 hand-offs where the owner held the car the frame before:
 - NEXT (open): the lever is the DOUBLE BOX itself, upstream of association - the part box on a stopped car. Measure
   what the 143 second boxes are (class, conf, share of the full box, which edge) and whether a pass-1 rule can merge
   them into the full box without touching two real queued cars (yardstick: the census anchors + research_dup_boxes).
+
+## The second boxes: nested part boxes, and one frame cannot tell them from a hidden car (Step 9.187, 2026-12-02)
+scripts/research_queue_doubles.py (cam2 0700; log runs/v2_week1/qhandoff/doubles187b_0700.log). The 143 hand-off pairs
+of 9.186 (owner's box, taken box, both on the stopped car). ONE car or TWO by research_dup_boxes' separation test, but
+over +-10 s instead of +-10 frames (stopped cars only separate when the queue moves), with a third verdict STILL =
+neither box moved in +-10 s (undecided: two cars standing through a red look like one car).
+- WHAT THEY ARE: the smaller box lies inside the larger (cover median 1.00), ~0.6 of its area, sharing the bottom and
+  one side edge (LB / LTB / TRB / RB) - a part box of the same car. Both boxes are WEAK (conf medians 0.22-0.23), and
+  the smaller is the weaker only half the time. Same class 138/143.
+- ONE car 89, TWO 26, STILL 28: of the decided, 77% are the same car. The 26 TWO are a second, hidden car - there the
+  census JOIN is not a theft (a census false-positive share of ~18-23% on this path; ebr1 audited 1/32 correct
+  overall, so not contradicted).
+- NO SINGLE-FRAME RULE SEPARATES THEM: hand-off ONE vs TWO pairs - IoU 0.58 vs 0.56, cover 1.00 vs 0.98, area 0.61 vs
+  0.59, confidence the same. Over ALL overlapping stopped pairs (3196, every 50th frame; decided only): IoU 0.6-0.8 is
+  one car 96% (1010 / 44), 0.45-0.6 78% (539 / 153), 0.3-0.45 28%. A pass-1 merge at IoU >= 0.6 (dedup 0.8 -> 0.6)
+  reaches only 40 of the 143 hand-off pairs (34 real doubles) and merges ~4% real car pairs among stopped boxes; at
+  0.45 it reaches ~128 but merges ~1 in 5 real pairs in that band. NOT BUILT: the reach is ~7% of the 480 theft
+  tracks for a known cost on queued cars, the 2-14% that the 9.12 dedup study left to the tracker.
+- READING: the double is only separable OVER TIME (does the inner box keep a fixed place inside the outer one and
+  move with it, or does it emerge as its own car). A single-frame merge or guard cannot do it; any fix must use the
+  pair's history. Unproven: whether the part box's flicker or its fixed offset in the full box tells them apart early
+  enough to matter at the hand-off.
