@@ -162,3 +162,18 @@ Measured on cam2 study_0700 (shipped tracker, cached in-process replay): for eac
   a frame and the neighbour's id takes it - not a missing id. That is rd1's "A undetected" cause (45%) seen on the
   queue. Next to measure: in the hand-off frame, was the car's box detected, which stage gave it to the thief, the
   owner's state and lost age, and whether the library's tracked-vs-lost duplicate removal ended the owner (the 50).
+
+## The one-frame hand-off, measured (Step 9.185, cam2 0700, owned JOINs of the corrected census; 287 reproduced)
+scripts/research_queue_handoff.py (needs the in-process replay pickle of research_thefts.stage_run).
+- The car IS detected at the hand-off in 257/287 (and the frame before too in 181): not a detection dropout.
+- The owner had the car the frame before in 231/287 (lost age median 1, quartiles 1-1).
+- The thief takes it at s25 position recovery 178 (95 thief lost, 83 thief a tracked leftover), s1 73, s2 36.
+- Of the 231: the taken box is WEAK (< 0.25, a stage-2 box) 138, 0.25-0.35 41, >= 0.35 52; it overlaps the OWNER's
+  last real box at IoU >= 0.5 in 153; IoU x conf with that box < 0.2 (stage 1 would refuse) in 183.
+- Owner afterwards: matched again ON the car within 5 f 132, elsewhere 106 (a swap), never matched again 43
+  (duplicate-removal suspect - removals are not logged by the replay).
+- READING (unproven): the owner fails stage 1 (weak box, fused score) and stage 2 (plain IoU 0.5 against its
+  PREDICTED box - a stopped car's prediction drifting with leftover velocity), then stage 2.5's nearest-first greedy
+  gives the box to the thief. NEXT: log, at each hand-off, the owner's predicted-box IoU with the taken box and both
+  tracks' s25 costs (decision_log has the runner-up / rival); a fix to test is matching stage 2 / s25 by the track's
+  LAST OBSERVED box for a standing track, judged on this census (480 / 495 / 1059), then chains, then the fleet.
