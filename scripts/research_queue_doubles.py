@@ -145,7 +145,7 @@ def report(name, items):
         C["the smaller box is the weaker"][f"{x['small_is_weaker']} {x['v']}"] += 1
         C["smaller box conf"][f"{'< 0.25' if x['conf_small'] < 0.25 else '0.25-0.35' if x['conf_small'] < 0.35 else '>= 0.35'} {x['v']}"] += 1
     n = len(rows_); two = sum(x["v"] == "TWO" for x in rows_); still = sum(x["v"] == "STILL" for x in rows_)
-    print(f"\n== {name}: {n} pairs, TWO vehicles {two} ({two / max(n, 1):.0%})")
+    print(f"\n== {name}: {n} pairs, TWO {two}, ONE {n - two - still}, STILL (undecided) {still}")
     for k, c in C.items():
         print("  " + k + ":  " + ";  ".join(f"{v} {nm}" for nm, v in sorted(c.items())))
     for key in ("iou", "cover", "area", "conf_small", "conf_large"):
