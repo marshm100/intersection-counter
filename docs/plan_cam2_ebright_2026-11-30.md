@@ -297,3 +297,26 @@ research_queue_handoff.py (9.191 lines; log runs/v2_week1/qhandoff/life191_0700.
   queued cars nested in the leader's box retired or never born) targets the 15 standing twins, not the cascade.
 - NEXT (open): follow each cascade back to its FIRST link (the robbery that robbed no robbed id) and measure what
   starts it - a newly arrived car's id over-shooting into the queue, a birth inside the queue, or a car pulling out.
+
+## Tracing the cascades: there are almost none - it is mostly two-car SWAPS and one-car alternation (Step 9.192)
+scripts/research_queue_cascade.py (cam2 0700 replay; logs runs/v2_week1/qhandoff/cascade192{,b}_0700.log). All 287
+reproduced owned JOINs as robberies (thief id, victim id, frame); a robbery is a LINK when its thief was itself robbed
+(a census JOIN) in the 2 s before.
+- CORRECTION TO 9.191: chains are rare. First links 275, links 12; chains of length 1: 265, 2: 8, 3-4: 2. The
+  "robbed itself" of 9.191 (its own car held by another id) is mostly NOT a queue theft the census sees.
+- What starts the 275 (each is its own chain):
+    thief already on the taken box (two ids alternating / twinned on one car)        91
+    thief's own car held by THE VICTIM - a two-car id SWAP of adjacent cars          64 (car still there 46, pulled out 18)
+    thief's own car held by a third id (an earlier non-census theft)                 50 (still there 36, pulled out 14)
+    thief's own car still there, held by no id (the id walked off its car)           36 (pulled out 4)
+    thief's own car no longer detected (hidden / gone)                               34
+  Where another id holds the thief's car, it took it BEFORE the hand-off in 85 of 113 (<= 5 f 46, > 5 f 39), the same
+  frame in 28: the thief usually loses its car first, then takes the neighbour's leftover.
+- Thieves: age 3-10 s 153, > 10 s 83, 1-3 s 38, just born 1; moving the second before 142, standing 132; last box
+  0.37 widths from the taken box (median). LOST 120, tracked 155.
+- READING: there is no single first link to stop. The queue thefts are a MIX of the same few id errors between
+  ADJACENT cars - two ids exchanging two neighbouring cars (64), two ids alternating on one car (91), and an id
+  losing its car to someone else first (50) - all one-car-width moves. A tracker fix has to stop ids hopping to the
+  adjacent car in general; the five refusal/assignment/merge levers measured so far (9.183-9.190) each reached
+  <= ~10% of it. The swap share (64) is the one shape a pairwise rule could still target (two ids exchanging
+  adjacent boxes within a few frames) - unmeasured whether such a rule is cheaper than the s25 guards.
