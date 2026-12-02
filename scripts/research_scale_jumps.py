@@ -48,7 +48,7 @@ if "--persist" in sys.argv:
         sw = np.median(w[b:hi+1]) / np.median(w[lo:a+1]); sh = np.median(h[b:hi+1]) / np.median(h[lo:a+1])
         if (sw <= 1/R and sh <= 1/R) or (sw >= R and sh >= R):
             if "--noedge" in sys.argv:
-                FW, FH, M = 640.0, 360.0, 3.0
+                FW, FH, M = 640.0, 480.0, 3.0  # cam2 video size
                 seg = rows[lo:hi+1]
                 x1 = seg[:,2]-seg[:,4]/2; x2 = seg[:,2]+seg[:,4]/2; y1 = seg[:,3]-seg[:,5]/2; y2 = seg[:,3]+seg[:,5]/2
                 if ((x1 <= M) | (x2 >= FW - M) | (y1 <= M) | (y2 >= FH - M)).any(): continue
