@@ -1,0 +1,18 @@
+  NEVER-TRACKED vehicles: 3; hits median 25; max conf median 0.23; hits >= 0.25 median 0; hits >= 0.35 (birth bar) median 0; longest consecutive run >= 0.25: median 0, share with run >= 2: 0%; first box width median 313 px
+[study_0700] 5862 vehicles
+  track ids per vehicle: 0:3  1:3602  2:1648  3:453  4:116  5:40   (5 = 5+)
+  detections before the first track covers it: median 0, p75 0
+  untracked gaps inside a vehicle: 1754, median length 1 frames
+  track breaks along these vehicles: 5431 (1124 into a gap, 4307 straight to another id)
+    hand-offs, who took the vehicle: existing id, tracked last frame: 1469; twin (other id already on this vehicle, IoU>=0.5): 969; new id born on the next frame: 802; existing id, lost 2-5 frames [ANOTHER vehicle's id]: 357; existing id, lost 2-5 frames [OWN earlier id returns]: 353; existing id, lost > 5 frames [ANOTHER vehicle's id]: 252; existing id, lost > 5 frames [OWN earlier id returns]: 105
+    stale hand-offs by ANOTHER vehicle's id (lost > 5 f): 252; lost age median 9 f; where: x median 174, bottom y median 122; examples -> runs\v2_week1\stale_handoffs_97a7849a_2_study_0700.json
+    at the break: tracker box / real box  width x1.00  height x1.00 (median)
+    IoU(tracker box, next real box) median 0.36   vs IoU(real box, next real box) 0.55   next conf 0.26   next/now width 0.99
+    breaks where the tracker's box is >1.5x wider than the real one: 633 (12%); of those, real box touching the bottom edge: 0
+    the next real box at the break, by tracker stage:
+       1958  conf<0.25, IoU < 0.5 (stage-2 refuses; and cannot re-birth)
+       1538  conf>=0.25, fused IoU*conf < 0.2 (stage-1 refuses)
+       1317  conf>=0.25, fused >= 0.2 (should match; taken by another id)
+        618  conf<0.25, IoU >= 0.5 (stage 2 should match)
+    breaks at x>=550: 1482; their next conf median 0.26; share with next conf < 0.25: 48%; real-box width at those breaks median 27 px
+    break x: 350-400:105  400-450:165  450-500:277  500-550:280  550-600:459  600-650:1023

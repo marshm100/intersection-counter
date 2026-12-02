@@ -1,0 +1,9 @@
+97a7849a cam2 study_1600: 3037772 dump rows, 13767 tracks; yardstick 7446 vehicles
+  switches (>= 5 frames on each vehicle): 1363  THEFT 244  EMERGENCE 469  A ENDS 240  CHAIN SEAM 410
+  THEFT: 244; A/B box overlap at the switch <=0.2 69  0.2-0.5 104  >0.5 71; swaps 123; unseen frames median 0; box width median 35 px
+     where (x of B's box): 0-128:46  128-256:48  256-384:32  384-512:81  512-640:37
+  EMERGENCE: 469; A/B box overlap at the switch <=0.2 291  0.2-0.5 95  >0.5 83; swaps 8; unseen frames median 7; box width median 30 px
+     where (x of B's box): 0-128:143  128-256:56  256-384:30  384-512:183  512-640:57
+  A ENDS: 240; A/B box overlap at the switch <=0.2 126  0.2-0.5 77  >0.5 37; swaps 17; unseen frames median 5; box width median 38 px
+     where (x of B's box): 0-128:14  128-256:118  256-384:38  384-512:34  512-640:36
+  -> runs\v2_week1\thefts_97a7849a_2_study_1600.json

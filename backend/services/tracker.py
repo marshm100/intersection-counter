@@ -379,6 +379,7 @@ class _RecoveringByteTrack(sv.ByteTrack):
                  twin_nested_birth: str = "all", twin_rebirth_s: float = 1.0,
                  appearance_veto: bool = False, appearance_thresh: float = 0.482,
                  appearance_near_w: float = 2.0, appearance_mem_s: float = 0.5,
+                 standing_birth: bool = False, standing_birth_s: float = 2.0,
                  **kwargs):
         super().__init__(*args, **kwargs)
         self.stack_iou = float(stack_iou)
@@ -412,6 +413,9 @@ class _RecoveringByteTrack(sv.ByteTrack):
         self.wb_max_cover = float(weak_birth_max_cover)
         self.wb_promote = bool(weak_birth_promote)
         self.tentatives: list = []
+        self.standing_birth = bool(standing_birth)
+        self.standing_frames = max(3, int(round(float(standing_birth_s) * fr)))
+        self.n_standing_births = 0
         self.backfill = [] if collect_backfill else None
         # THE SAME-CAR CHECK (config.TRACKER_APPEARANCE_VETO, arm av1, 2026-10-10;
         # docs/plan_basis_2026-09-11.md "STAGE 2"): each track remembers what its car
@@ -1094,7 +1098,29 @@ class _RecoveringByteTrack(sv.ByteTrack):
             cost = np.where(ov >= self.recovery_min_iou, cost, np.inf).astype(np.float32)
         return _greedy_pairs(cost, self.recovery_reach)
 
+    def _tent_standing(self, t: dict) -> bool:
+        """STANDING BIRTH (arm sb1, 2026-12-01): a weak tentative whose last standing_frames
+        of boxes all overlap their median box (IoU >= 0.5) and number at least standing_frames
+        is a stopped vehicle - the queue-theft census's anchor (scripts/research_queue_thefts.py).
+        Without an id of its own, a passing id takes it (cam2 0700: 681 of 1255 census JOINs
+        land on a standing car no track held). Same coverage guard as promotion."""
+        o = t["obs"]
+        n = self.standing_frames
+        if len(o) < n or o[-1][0] - o[0][0] < n - 1:
+            return False
+        r = o[-n:]
+        if r[-1][0] - r[0][0] > 2 * n:
+            return False                       # n boxes spread over more than twice the time
+        b = np.asarray([q[2:6] for q in r], dtype=np.float32)
+        med = np.median(b, axis=0, keepdims=True)
+        if float((1.0 - _m.iou_distance(med, b)).min()) < 0.5:
+            return False
+        return float(np.median([q[8] for q in r])) < self.wb_max_cover and r[-1][8] < self.wb_max_cover
+
     def _tent_ready(self, t: dict) -> bool:
+        if self.standing_birth and self._tent_standing(t):
+            t["standing"] = True
+            return True
         if not self.wb_promote:
             return False
         o = t["obs"]
@@ -1199,6 +1225,7 @@ class _RecoveringByteTrack(sv.ByteTrack):
                         or _coverage(box, pt).max() >= self.wb_max_cover):
                     continue
             self._promote(t, d, out_list)
+            self.n_standing_births += int(bool(t.get("standing")))
             promoted.append(np.asarray(d.tlbr, dtype=np.float32))
             drop.add(ti)
         for t in self.tentatives:
@@ -1284,6 +1311,8 @@ class ByteTrackBackend:
             "appearance_thresh": float(getattr(_cfg, "TRACKER_APPEARANCE_THRESH", 0.482)),
             "appearance_near_w": float(getattr(_cfg, "TRACKER_APPEARANCE_NEAR_W", 2.0)),
             "appearance_mem_s": float(getattr(_cfg, "TRACKER_APPEARANCE_MEM_S", 0.5)),
+            "standing_birth": bool(getattr(_cfg, "TRACKER_STANDING_BIRTH", False)),
+            "standing_birth_s": float(getattr(_cfg, "TRACKER_STANDING_BIRTH_S", 2.0)),
         }
         self._init_kwargs = {
             "track_thresh": track_activation_threshold,

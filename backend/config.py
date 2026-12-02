@@ -922,6 +922,12 @@ TRACKER_WEAK_BIRTH_MIN_MOVE = 0.5
 # doubles live above IoU 0.45 (research_dup_boxes.py), i.e. cover >= ~0.6.
 TRACKER_WEAK_BIRTH_MAX_COVER = 0.6
 TRACKER_WEAK_BIRTH_HISTORY_S = 10.0
+# STANDING BIRTH (arm sb1, 2026-12-01; docs/plan_cam2_ebright_2026-11-30.md; default OFF): a weak
+# tentative (boxes under the birth threshold) that has stood still for STANDING_BIRTH_S - every box of
+# the last 2 s overlapping their median box at IoU >= 0.5, the queue-theft census's own anchor - is born
+# as a track, so a stopped weak car has an id of its own and a passing id cannot slide onto it.
+TRACKER_STANDING_BIRTH = _os.environ.get("TRACKER_STANDING_BIRTH", "0") == "1"
+TRACKER_STANDING_BIRTH_S = 2.0
 # ... and the same reset applies to the library's own stage-1/2 matches (a
 # confident match whose box width jumps > 1.5x against the prediction), and
 # the recovery gate also accepts overlap with the LAST OBSERVED box, so a

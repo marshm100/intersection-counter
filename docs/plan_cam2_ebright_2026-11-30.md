@@ -81,3 +81,61 @@ makes the +54% and therefore which fix. Only then build.
   >= N s is one vehicle; a track that leaves one cluster for another while the first is still detected = THEFT),
   validated on the 8 audited thefts + 32 correct (it must flag the 8 and few of the 32). Only then design the tracker
   change (history: av1 appearance veto failed on cam2; pf1 frame patience) and judge it on that census, then the fleet.
+
+## The stationary-car yardstick (Step 9.183, 2026-12-01)
+scripts/research_queue_thefts.py. Truth = the cars that do NOT move: an ANCHOR is a run of detections that all overlap
+one fixed reference box (IoU >= 0.5, gaps <= 8 f, >= 50 hits = 2 s) - one stopped vehicle. LEAVE = a track sat on
+anchor A (>= 5 f) and left it while A went on being detected (>= 10 hits in the next 2 s) and the track lived on >= 2 s;
+JOIN = a track (>= 2 s old) arrived on an anchor that had >= 10 hits in the 2 s before. A real queued car makes its own
+anchor (it ends when the car drives off, starts when it stops), so it is neither. Anchors depend only on the detections
+and are cached (runs/v2_week1/qanchors_*.npz): an arm re-scores in ~1 min of labelling.
+- Validation on the operator's ebr1 verdicts (--audit ebr1): flags **7/8 thefts, 1/32 correct** (LEAVE 4, JOIN 3;
+  missed 6944, a 72-box exit_only piece with no anchor run). Constants +-20-50% (REF_IOU 0.4/0.6, MIN_STAT 25/100,
+  GAP 3, MIN_RUN 12/25): 5-8/8 at 0-3/32 - not knife-edge.
+- Baseline, the shipped tracker's raw dumps (study_*): queue-theft TRACKS 722 / 721 / 1444 of 9943 / 8406 / 13767
+  (0700 / 1100 / 1600); LEAVE 1179 / 1141 / 2638, JOIN 1255 / 1166 / 2760. Most at x < 256 (the far-left queue at the
+  south-leg mouth) and x 384-640. Logs runs/v2_week1/research_qthefts_base_cam2_*.log. This is the bar for a tracker arm.
+
+## What makes the queue thefts (Step 9.183, cam2 0700; in-process replay with the match log)
+- LEAVE (the id walks off a stopped car): when the stage can be named, the move is most often made while the stopped
+  car's own box is MISSING that frame (s25 recovery 287, s1/s2 114 of ~660), a jump of median 0.35 car widths after a
+  median 1-frame gap; ~160 more with car A held by another id. 496 LEAVEs show no off-anchor match within 2 s (coast).
+- A "STANDING HOLD" (a track whose own boxes stood still may not take a box > J widths away) was REJECTED OFFLINE
+  before building: at SPAN 0.15 / J 0.25 it refuses 1339 matches of which only 137 move away into a census theft and
+  537 move away otherwise (likely real cars pulling off - breaks); reach ~140 of ~2400 events. The reverse-jump
+  guard's failure again (a slow car's own box moves too).
+- JOIN (the id arrives on a car already standing): 681 of 1255 land on a standing car that NO track held in the 2 s
+  before (owner left it 275, owner came back later 156, owner ended 85, alive elsewhere 58). Those cars are WEAK
+  boxes: per-box confidence median 0.25 vs 0.66 for owned ones - under the 0.35 birth threshold, so a stopped weak
+  car never gets an id, and weak-birth promotion is OFF and needs 0.5 widths of movement anyway.
+- Second path seen in the unit test: the library's duplicate removal (tracked vs lost at IoU > 0.85 keeps the OLDER)
+  deletes a live track when a coasting lost id's prediction slides over it. Not changed in sb1; noted.
+
+## ARM sb1 DECLARED 2026-12-01 (BEFORE re-tracking): STANDING BIRTH
+Knob TRACKER_STANDING_BIRTH (default OFF), TRACKER_STANDING_BIRTH_S = 2.0: a weak tentative whose last 2 s of boxes
+(>= 2 s worth of frames, within 4 s) all overlap their median box at IoU >= 0.5 - the census's own anchor rule, no new
+number - is born as a track, under the promotion's existing coverage guard (cover < 0.6). Recorded in recovery_geom
+and the dump meta (standing_births) only when on. Tests: off = the theft (A's id rides the weak standing car); on =
+the standing car keeps its own id and A's does not take it; a moving weak box is never born by this rule.
+BARS: (1) queue-theft tracks fall on every cam2 window; (2) chains (research_thefts / timeline_all) on every cam2
+window: wrong switches do not rise, one-track does not fall, breaks rise less than switches fall; (3) fleet vs 92.10 on
+the G-DEF-1 letter + 5/95 per window (cam2 EB right must fall toward 167 / 351 / 699). Ship only on the operator's go.
+PREDICTION: most new tracks sit still and cross no gate, so counting drops them (NOCROSS_DROP_SMALL); the risk is
+parked cars / static false positives becoming tracks that a passing car's id is pushed off, and twins on part boxes.
+
+### ARM sb1 VERDICT 2026-12-01 (queue census): FAIL on bar (1) - queue thefts RISE on every cam2 window
+Re-tracks sb1_study_* (TRACKER_STANDING_BIRTH=1; logs runs/v2_week1/sb1_retrack_2_*, research_qthefts_sb1_cam2_*;
+baseline research_qthefts_base_cam2_*).
+  cam2 window   standing births   tracks          queue-theft tracks   LEAVE           JOIN
+  07:00         568               9943 -> 10362   722 -> 751 (+29)     1179 -> 1182    1255 -> 1281
+  11:00         909               8406 -> 9104    721 -> 771 (+50)     1141 -> 1169    1166 -> 1218
+  16:00         1005              13767 -> 14458  1444 -> 1511 (+67)   2638 -> 2685    2760 -> 2802
+WHY: the births did not reach the cars the thefts land on - JOINs onto a standing car no track held: 681 -> 660 at
+07:00. The rule's ~500-1000 new ids are elsewhere and add thefts of their own. Unproven guess at the gap: the weak
+tentative dies on a > 0.2 s gap (TRACKER_WEAK_BIRTH_GAP_S), so a flickering queued car never holds 2 s of history;
+the census's anchor tolerates 8-frame gaps. Not taken to chains / fleet (bar 1 first). TRACKER_STANDING_BIRTH stays
+built and OFF. Chain baseline re-confirmed today on study_*: one-track 3602 / breaks 5431 / wrong switches 732 at
+07:00 (= 2026-10-09), logs wb_base183_cam2_*, thefts_base183_cam2_*.
+NEXT (open): measure, per untracked JOIN anchor, why no tentative reached 2 s (gap kill / coverage guard / stacked /
+taken by a passing track at s2) before any sb2; the duplicate-removal path (a coasting lost id deleting a live
+younger track) is the other mechanism to count.

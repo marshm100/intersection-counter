@@ -878,3 +878,41 @@ def test_twin_nested_birth_rebirth_only_after_a_retirement(monkeypatch):
     assert be.byte_track.n_twin_retired == 1           # born once, retired once, never re-born
     assert all(out[f] == [car] for f in range(12, 40))
     assert tp._cfg_recovery_geom()["twin"]["nested_birth"] == "rebirth"
+
+
+def _queue_scene():
+    """A weak car B standing at x=300 (conf 0.2, under the birth threshold) from frame 1;
+    a confident car A creeps up behind it (x = 200 + 4f), stops at x=282 overlapping B,
+    and vanishes from the detector at frame 27: the queue theft of cam2 (arm sb1)."""
+    fr = {}
+    for f in range(1, 41):
+        fr[f] = [det(300.0, 240.0, conf=0.2)]
+        if f <= 26:
+            fr[f].append(det(min(200.0 + 4 * f, 282.0), 240.0, conf=0.9))
+    return fr
+
+
+def test_standing_birth_off_changes_nothing_and_on_gives_the_standing_car_its_id(recovery_on, monkeypatch):
+    """TRACKER_STANDING_BIRTH (arm sb1): off, A's id slides onto the weak standing car;
+    on, the car that stood 2 s is born as a track and keeps its own box."""
+    off = run(backend(), _queue_scene(), 40)
+    a_id = off[5][0]
+    assert off[32] == [a_id]                          # off: A's id rides B (the theft)
+    monkeypatch.setattr(cfg, "TRACKER_STANDING_BIRTH", True)
+    monkeypatch.setattr(BaseTrack, "_count", 0)
+    be = backend()
+    on = run(be, _queue_scene(), 40)
+    assert be.byte_track.n_standing_births == 1
+    assert on[5] == [a_id]
+    assert on[32] and a_id not in on[32]              # B has its own id; A does not take it
+    assert tp._cfg_recovery_geom()["standing_birth_s"] == cfg.TRACKER_STANDING_BIRTH_S
+
+
+def test_standing_birth_never_births_a_moving_weak_box(recovery_on, monkeypatch):
+    """A weak box that moves is not a standing car: no id from this rule."""
+    scene = {f: [det(100.0 + 8 * f, 240.0, conf=0.2)] for f in range(1, 31)}
+    monkeypatch.setattr(cfg, "TRACKER_STANDING_BIRTH", True)
+    be = backend()
+    out = run(be, scene, 30)
+    assert be.byte_track.n_standing_births == 0
+    assert ids(out) == []
