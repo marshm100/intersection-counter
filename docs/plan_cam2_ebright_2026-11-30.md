@@ -264,3 +264,19 @@ scripts/research_queue_guard.py; log runs/v2_week1/qhandoff/guard189_0700.log. R
 - NOT BUILT. Three s25 refusal guards on this queue now all price at ~1% (standing hold 137 / 1339, cover 76 / 7930,
   part box 36 / 3604): the queue theft is not a refusal problem at s25. Remaining open levers, unmeasured: the
   detector's part boxes themselves (pass 1), and the owner's choice of box at s1/s2 when its car has two.
+
+## The owner's box choice: NO LEVER (Step 9.190, 2026-12-02, cam2 0700 replay)
+research_queue_handoff.py (9.190 lines; log runs/v2_week1/qhandoff/choice190_0700.log), the 143 two-box hand-offs.
+- The owner keeps the box nearer its own last box (133 / 143) - the SMALLER part box in 91, the larger in 52. It is
+  following the box it had; a different pick would only swap which box is left over.
+- The thief had NOTHING ELSE to take: no decision record in 85 (s25 76, s1 9 - nothing competed: no runner-up box and
+  no rival track) plus 20 at s2 (not logged); "the taken box was its only option" 20 more. Its own previous place was
+  the runner-up in 4. Thief costs, where both exist (18): chosen 0.41, runner-up 0.44.
+- Where the thief was: elsewhere 1 f before 45, 2-5 f before 22, > 5 f before 34 (coasting ids); already ON the taken
+  box (IoU >= 0.5) 42 - a second id on the same car before the hand-off.
+- READING: the hand-off is an id WITHOUT A CAR of its own (lost / coasting, or a twin already on the car) finding the
+  stopped car's leftover box as its only box in reach. No assignment change can fix that - neither the owner's pick
+  nor the thief's (it had no alternative). Refusing the leftover is the priced-and-rejected guard (9.186 / 9.189).
+- What is left, all unmeasured: (a) the part boxes themselves (pass-1 detection), (b) why a carless id is alive near
+  the queue at all - lost patience / the 42 twins already on the car (twin retirement exists: TRACKER_TWIN_RETIRE,
+  off since arm av1's ruling - check its history before touching it).

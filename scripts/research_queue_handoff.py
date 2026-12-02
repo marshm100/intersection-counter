@@ -115,6 +115,32 @@ for e in ev:
             if tb and h - tb[-1][0] <= 5:
                 C["thief's previous box vs owner's car"]["IoU >= 0.3 (adjacent/overlapping)" if iou1(tb[-1][6], ref) >= 0.3
                                                          else "< 0.3"] += 1
+            if on_own:
+                # ---- Step 9.190: the box CHOICE on a two-box car ----
+                ar = lambda b: (b[2] - b[0]) * (b[3] - b[1])
+                C["9.190 owner took"]["the LARGER box" if ar(om[6]) >= ar(box) else "the SMALLER box"] += 1
+                C["9.190 owner's choice vs its last box"]["took the box nearer its last box" if iou1(om[6], obs) >= iou1(box, obs)
+                                                         else "took the box FARTHER from its last box"] += 1
+                tlast = tb[-1] if tb else None
+                tgap = h - tlast[0] if tlast else None
+                where = ("no previous match" if tlast is None else
+                         f"on the taken box already (IoU >= 0.5), {'1 f' if tgap == 1 else '2-5 f' if tgap <= 5 else '> 5 f'} ago"
+                         if iou1(tlast[6], box) >= 0.5 else
+                         f"elsewhere, {'1 f' if tgap == 1 else '2-5 f' if tgap <= 5 else '> 5 f'} ago")
+                C["9.190 thief the frame(s) before"][where] += 1
+                dr = dec_at.get((h, tp, stage)) if stage in ("s1", "s25") else None
+                if dr is None:
+                    C["9.190 thief's runner-up box"][f"no decision record ({stage})"] += 1
+                elif dr[6] is None:
+                    C["9.190 thief's runner-up box"][f"none: the taken box was its only option ({stage})"] += 1
+                else:
+                    ru = dr[6]
+                    own = tlast is not None and iou1(ru, tlast[6]) >= 0.5
+                    taker = next((p for (bb, p) in by_box.get(h, []) if iou1(bb, ru) > 0.95 and p != tp), None)
+                    C["9.190 thief's runner-up box"][
+                        f"{'ITS OWN previous place' if own else 'another box'}; "
+                        f"{'taken by another id' if taker is not None else 'left unmatched'} ({stage})"] += 1
+                    num["9.190 thief cost chosen"].append(dr[5]); num["9.190 thief cost runner-up"].append(dr[7])
         elif mm is not None:
             C["owner in the hand-off frame"]["left without a box (miss log)"] += 1
             pred, obs = mm[4], (mm[5] if mm[5] is not None else ob[-1][6])
