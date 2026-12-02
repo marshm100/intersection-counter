@@ -373,3 +373,24 @@ scripts/research_scale_jumps.py WINDOW R [--online|--persist] [--outside] [--noe
   hit a third of correct thru tracks, and the persistent one hits NB left (already UNDER, -83) as often as SB right.
   NOT BUILT. Unproven: whether the other SB-right extras are this hop (2 of 4 witnesses read); the ground-point speed
   (1283 moved 0.44 box heights in one frame, ~40 m/s) is the unmeasured physical test left.
+
+## ARM sw1 VERDICT (2026-12-02, runs/v2_week1/sw1_deliver.log ALL 16:48:57; no FAILED/Traceback in either fleet log)
+BAD NEWS FIRST: sw1 does NOT fix cam2 SB right, the cell it was the first test for. SB right failing bins 11 -> 9 of 24,
+net +123 -> +107; 1600 still fails 6 of 8 bins (+71 -> +63). EB right unchanged (13/24, +239 -> +238). The fleet gain is
+within noise, and one window falls by a full point for a reason not looked at.
+- Fleet (12 windows, against the control sw1c on the same day/environment): 92.00 -> 92.09 (+0.09). (Against the rf1
+  live numbers in the fleet log, 92.12 -> 92.09: the control itself reads cam1 0700 at 90.9 vs live 92.4 - not traced.)
+- Per window vs sw1c: cam2 0700 +1.0, 1100 +0.1, 1600 +1.4; cam3 0600 -0.3; cam5 1600 -1.0 (UNEXPLAINED); cam1 0700 -0.1;
+  the other six identical. Camera means: cam2 +0.83, cam5 -0.33, cam3 -0.30, cam1 -0.05.
+- G-DEF-1 letter vs sw1c: fleet rises (+0.09), no camera worse than -1.0 (worst -0.33), no window worse than -3.0 (worst
+  -1.0): PASS on the letter, by a margin too small to mean anything.
+- 5/95: failing cells 98 -> 97 of ~1228. cam2 SB thru 8 -> 7, cam2 NB left 6 -> 5, cam3 NB thru 17 -> 18.
+- Journey labels: 448 -> 449 of 512 correct (cam2 1600 124 -> 125), none worse (McNemar 0 vs 1, p = 1.0).
+- BAR 1 (queue-theft tracks fall on every cam2 window): PASS. 480 -> 453, 495 -> 458, 1059 -> 1003 (-5.6 / -7.5 / -5.3%),
+  under the declared ~20% ceiling. BAR 2 (chains) NOT MEASURED. BAR 3: letter as above.
+- READING: swap-back does what it says on the swaps it targets (thefts down 5-8%) but swaps are not what drives the
+  failing cam2 cells. That agrees with 9.196: the SB-right witnesses read box by box are near->far HOPS (one id leaves a
+  near car for a far standing car in one recovery), not two ids trading places.
+- Knob stays built, default OFF. Ship only on the operator's go; recommendation: do NOT ship on this evidence (+0.09 is
+  noise, cam5 1600 -1.0 unexplained, bar 2 unmeasured). Next in the family, per 9.196: the near->far hop itself - the
+  ground-point speed of one recovery (1283 moved 0.44 box heights in one frame) is the unmeasured physical test.
