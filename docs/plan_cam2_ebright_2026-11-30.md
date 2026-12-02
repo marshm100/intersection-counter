@@ -247,3 +247,20 @@ rule would take while wrongly merging <= 5% of the two-car pairs. Log runs/v2_we
 - NEXT (open): the offline guard again with the past condition - at s25, refuse a box nested (cover >= 0.6) in a box
   another track took this frame AND with no distinct box at that place in the past 1 s; count refusals vs census
   hand-offs on the 0700 replay before building anything.
+
+## The part-box guard, priced offline: REJECTED (Step 9.189, 2026-12-02, cam2 0700 replay, no re-track)
+scripts/research_queue_guard.py; log runs/v2_week1/qhandoff/guard189_0700.log. Rule: at s25, refuse a box lying
+>= 0.6 inside a box another track took this frame at s1/s2 AND with no distinct past of its own in the last 1 s (9.188).
+  s25 matches 51766; census hand-offs at s25 222
+  9.186 cover guard (nested only)            refuses 7930, of them census hand-offs 76
+  + no distinct past (this guard)            refuses 3604, of them census hand-offs 36
+  what the 3604 are: the track ON its own previous box (a continuation the guard breaks) 1988; came from elsewhere
+  onto the held car 1357; previously on the held car's box 259. Lost tracks 3290, tracked 314.
+- The past condition halved the refusals AND the catch: ~1 hand-off per 100 refusals, unchanged, and over half the
+  refusals break a track's own continuation. The 9.188 separation holds on the PAIRS, but at s25 the trigger
+  (a nested box on a held car) is dominated by lost tracks recovering their own partly hidden car.
+- Of the 222 s25 hand-offs only 76 are nested >= 0.6 in a s1/s2 box at all: most of the queue thefts are not reachable
+  by any "box inside a held box" refusal.
+- NOT BUILT. Three s25 refusal guards on this queue now all price at ~1% (standing hold 137 / 1339, cover 76 / 7930,
+  part box 36 / 3604): the queue theft is not a refusal problem at s25. Remaining open levers, unmeasured: the
+  detector's part boxes themselves (pass 1), and the owner's choice of box at s1/s2 when its car has two.
