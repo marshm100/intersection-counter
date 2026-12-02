@@ -177,3 +177,24 @@ scripts/research_queue_handoff.py (needs the in-process replay pickle of researc
   gives the box to the thief. NEXT: log, at each hand-off, the owner's predicted-box IoU with the taken box and both
   tracks' s25 costs (decision_log has the runner-up / rival); a fix to test is matching stage 2 / s25 by the track's
   LAST OBSERVED box for a standing track, judged on this census (480 / 495 / 1059), then chains, then the fleet.
+
+## The hand-off is a SECOND BOX on the owner's car, not a drifted prediction (Step 9.186, 2026-12-01, cam2 0700)
+scripts/research_queue_handoff.py --build (replay pickle runs/v2_week1/qhandoff/stage_study_0700.pkl: match + decision
++ miss logs; research_thefts.stage_run now takes extra["miss"]). Logs runs/v2_week1/qhandoff/handoff186{,b,c}_0700.log.
+Of the 229 hand-offs where the owner held the car the frame before:
+- The 9.185 DRIFT READING IS WRONG. The owner is not left without a box: it MATCHES ANOTHER BOX in the hand-off frame
+  in 207 (s1 110, s2 81, s25 16); only 22 go unmatched. Its prediction sits on its own last box (IoU median 0.88;
+  < 0.5 in 11). Matching on the last observed box would change almost nothing - and stage 2.5 already takes the min
+  over predicted and observed boxes.
+- The other box the owner takes is a SECOND BOX ON ITS OWN CAR in 143 (both boxes on the car's anchor at IoU >= 0.5;
+  the owner's has IoU 0.83 with its prediction, the taken one 0.51), the thief's box (a straight swap) in 19, a third
+  box in 45. So the theft is mostly: the stopped car is detected twice (a full box and a part box), the owner keeps
+  one and a neighbour's id takes the other - a double box the dedup (> 0.8) and the held-box guard (IoU >= 0.6) both
+  let through. The thief's previous box was next to / on the car (IoU >= 0.3 with it) in 79 of 158.
+- OFFLINE GUARD, REJECTED BEFORE BUILDING: refuse an s25 box lying >= 0.6 inside a box another track took this frame
+  (the weak-birth MAX_COVER, no new constant). It refuses 7930 of 51766 s25 matches (15%; 7056 of them pass the old
+  IoU guard) to stop 76 of 222 census hand-offs at s25 - ~1 theft per 100 refusals, the standing hold's failure again
+  (in perspective a queued car's real box often lies inside the car in front). Not built, no re-track, no fleet.
+- NEXT (open): the lever is the DOUBLE BOX itself, upstream of association - the part box on a stopped car. Measure
+  what the 143 second boxes are (class, conf, share of the full box, which edge) and whether a pass-1 rule can merge
+  them into the full box without touching two real queued cars (yardstick: the census anchors + research_dup_boxes).
