@@ -139,3 +139,26 @@ built and OFF. Chain baseline re-confirmed today on study_*: one-track 3602 / br
 NEXT (open): measure, per untracked JOIN anchor, why no tentative reached 2 s (gap kill / coverage guard / stacked /
 taken by a passing track at s2) before any sb2; the duplicate-removal path (a coasting lost id deleting a live
 younger track) is the other mechanism to count.
+
+## Why the standing cars got no id - and a census correction (Step 9.184, 2026-12-01)
+Measured on cam2 study_0700 (shipped tracker, cached in-process replay): for each frame of the 2 s before every
+"unowned" JOIN, what the tracker did with the standing car's box.
+- CENSUS ARTEFACT FOUND: 16,816 of those 34,050 frames were taken by THE JOINING TRACK ITSELF, its output box on the
+  car at IoU 0.84 - the track was already on its own stopped car and its run was split (two overlapping anchors, or a
+  run under 5 frames). FIX (scripts/research_queue_thefts.py): a JOIN needs the track OFF the car (no box at IoU >= 0.5
+  with the anchor's reference) for the 2 s before; a LEAVE needs it off the car for the 2 s after. ebr1 unchanged:
+  7/8 thefts, 1/32 correct.
+- Corrected baseline (shipped tracker, study_*): queue-theft tracks **480 / 495 / 1059** (was 722 / 721 / 1444);
+  0700 LEAVE 1179 -> 302, JOIN 1255 -> 374. sb1 on the corrected census: 501 / 518 / 1084 (+21 / +23 / +25): still
+  FAIL. Logs runs/v2_week1/research_qthefts2_{base,sb1}_cam2_*.log. Every census number above this section is the
+  uncorrected one.
+- The real JOINs (0700, 374) mostly take a car that HAS an owner, a median 1 frame (quartiles 1-5) after the owner's
+  last box on it: owner comes back to the car later 123, owner was itself leaving (LEAVE) 80, owner's track ends 50,
+  owner alive elsewhere 43; no owner 78 (21%).
+- Those 78 unowned cars: their boxes are in the weak pool and eligible 52% of frames, covered >= 0.6 by a held box
+  20%, undetected 19%, stacked 6%. Longest eligible run (gaps <= 0.2 s) median 24 frames: only 8 reach sb1's 2 s,
+  39 reach 1 s. sb1 could not have worked, and a looser standing birth reaches at most ~10% of the JOINs.
+- READING: the queue theft is a ONE-FRAME HAND-OFF between two ids on adjacent cars - the owner loses its car's box for
+  a frame and the neighbour's id takes it - not a missing id. That is rd1's "A undetected" cause (45%) seen on the
+  queue. Next to measure: in the hand-off frame, was the car's box detected, which stage gave it to the thief, the
+  owner's state and lost age, and whether the library's tracked-vs-lost duplicate removal ended the owner (the 50).

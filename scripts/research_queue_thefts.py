@@ -153,8 +153,14 @@ def label_rows(frames: np.ndarray, boxes: np.ndarray, anchors: list[dict]) -> np
     return lab
 
 
-def track_events(frames: np.ndarray, lab: np.ndarray, anchors: list[dict], cont: int) -> list[tuple]:
-    """LEAVE / JOIN events of one track (frames ascending, lab from label_rows)."""
+def track_events(frames: np.ndarray, lab: np.ndarray, anchors: list[dict], cont: int,
+                 boxes: np.ndarray | None = None) -> list[tuple]:
+    """LEAVE / JOIN events of one track (frames ascending, lab from label_rows, boxes tlbr).
+    With boxes: the track must be OFF the car (no box at IoU >= REF_IOU with its reference)
+    over the whole window - after a LEAVE, before a JOIN. Without that check a run split by
+    two overlapping anchors or a short run read as the track arriving on its own car
+    (Step 9.183: 16,816 of the 2 s-before frames of 681 'unowned' JOINs were the joining
+    track itself already on the car, its box at IoU 0.84)."""
     runs: list[list[int]] = []
     for f, l in zip(frames.astype(int), lab):
         if l < 0:
@@ -171,12 +177,21 @@ def track_events(frames: np.ndarray, lab: np.ndarray, anchors: list[dict], cont:
             continue
         h = anchors[A]["hits"]
         after = int(((h > fa + MARGIN) & (h <= fa + cont)).sum())
-        if after >= CONT_HITS and tf1 - fa >= cont:
+        if after >= CONT_HITS and tf1 - fa >= cont and not _on(frames, boxes, anchors[A], fa + MARGIN, fa + cont):
             ev.append(("LEAVE", A, fa, after))
         before = int(((h < fa_first - MARGIN) & (h >= fa_first - cont)).sum())
-        if before >= CONT_HITS and fa_first - tf0 >= cont:
+        if (before >= CONT_HITS and fa_first - tf0 >= cont
+                and not _on(frames, boxes, anchors[A], fa_first - cont, fa_first - MARGIN)):
             ev.append(("JOIN", A, fa_first, before))
     return ev
+
+
+def _on(frames: np.ndarray, boxes: np.ndarray | None, anchor: dict, lo: int, hi: int) -> bool:
+    """Does the track have any box on the anchor's car (IoU >= REF_IOU) in frames (lo, hi]?"""
+    if boxes is None:
+        return False
+    k = (frames > lo) & (frames <= hi)
+    return bool(k.any()) and bool((iou_rows(boxes[k], anchor["ref"][None])[:, 0] >= REF_IOU).any())
 
 
 def _ctr_to_tlbr(c: np.ndarray) -> np.ndarray:
@@ -201,7 +216,8 @@ def main() -> int:
         for tid, verdict, tj in items:
             T = np.asarray(json.loads(tj), dtype=np.float64)
             anchors = build_anchors(det, int(T[:, 0].min()) - 300, int(T[:, 0].max()) + 300)
-            ev = track_events(T[:, 0], label_rows(T[:, 0], _ctr_to_tlbr(T[:, 1:5]), anchors), anchors, cont)
+            tb = _ctr_to_tlbr(T[:, 1:5])
+            ev = track_events(T[:, 0], label_rows(T[:, 0], tb, anchors), anchors, cont, tb)
             by_v.setdefault(verdict, []).append(bool(ev))
             print(f"  {tid:6d} {verdict:10s} {'+'.join(sorted({e[0] for e in ev})) or '-'}")
         for v, fl in sorted(by_v.items()):
@@ -224,7 +240,7 @@ def main() -> int:
     for tid, a, b in zip(ut.astype(int), st, en):
         if not (lt[a:b] >= 0).any():
             continue
-        ev = track_events(rt[a:b, 1], lt[a:b], anchors, cont)
+        ev = track_events(rt[a:b, 1], lt[a:b], anchors, cont, _ctr_to_tlbr(rt[a:b, 2:6]))
         for kind, A, f, n in ev:
             r = rt[a + int(np.searchsorted(rt[a:b, 1], f))] if f <= rt[b - 1, 1] else rt[b - 1]
             out.append({"track": int(tid), "kind": kind, "anchor": int(A), "frame": int(f), "anchor_hits": int(n),
