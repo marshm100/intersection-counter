@@ -354,3 +354,22 @@ twin pair (two ids, one car + its part box) exchanging boxes being taken for a s
 - READING (unproven per car): cam2 SB right's 1600 surplus is the queue-slide fault, not a classification fault.
   sw1 (swap back) is on the fleet now; its cam2 SB right / SB thru cells are the first test. If they do not move,
   the next fix is in the same family (an id may not ride the queue car to car), judged on these cells.
+
+## The SB-right witnesses are NEAR->FAR id hops, not queue rides - and a scale rule does not separate them (Step 9.196, 2026-12-02, production study_1600 dump, rf1 DB, no re-track)
+scripts/research_scale_jumps.py WINDOW R [--online|--persist] [--outside] [--noedge] (dump rows vs the rf1 counted events).
+- Two of 9.195's witnesses read box by box: 9230 (40 s, counted SB right) is a NEAR car (86x36 px) creeping up the N
+  approach, lost 9 frames, then recovered onto a FAR car standing on the far road (32x17, 0.76 widths away, standing
+  17 s before) which later drives out the W side. 1283 does the same in steps: 112x53 -> 60x30 (gap 4) -> 52x26 ->
+  23x15 in ONE frame (nested, cover 0.79: the farther car sits higher in the picture, inside the near car's box).
+  The N entry is one car, the W exit another. Not a ride along the queue: one hop from a near car to a far one.
+- Can a box-scale rule catch it? Consecutive observations of one id whose box changes >= 1.5x (reinit_width_jump) in
+  BOTH dimensions, cam2 1600 (counted SB right / SB thru / NB thru / NB left hit rates):
+    any such step                                       55.6% / 34.4% / 38.8% / 45.5%   (box flicker, part boxes)
+    online: vs last box AND median of last 4            45.4% / 26.3% / 32.2% / 34.3%   (right-edge clipping, far-left jitter)
+    + the smaller box < half inside the larger           3.6% /  2.7% /  0.5% /  0.5%   (misses 1283: nested)
+    persistent (median 10 obs before vs after), no edge 11.4% /  3.6% /  6.3% / 12.3%
+  0700 / 1100 alike (persistent: SB right 11.3% / 6.7%, thru 4-6%, NB left 16% / 9%).
+- READING: no scale test separates the hop: the strict one reaches 15 of 412 SB rights (surplus +71), the loose ones
+  hit a third of correct thru tracks, and the persistent one hits NB left (already UNDER, -83) as often as SB right.
+  NOT BUILT. Unproven: whether the other SB-right extras are this hop (2 of 4 witnesses read); the ground-point speed
+  (1283 moved 0.44 box heights in one frame, ~40 m/s) is the unmeasured physical test left.
