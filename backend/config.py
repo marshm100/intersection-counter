@@ -928,6 +928,10 @@ TRACKER_WEAK_BIRTH_HISTORY_S = 10.0
 # as a track, so a stopped weak car has an id of its own and a passing id cannot slide onto it.
 TRACKER_STANDING_BIRTH = _os.environ.get("TRACKER_STANDING_BIRTH", "0") == "1"
 TRACKER_STANDING_BIRTH_S = 2.0
+# SWAP BACK (arm sw1, 2026-12-02; docs/plan_cam2_ebright_2026-11-30.md; default OFF): two confirmed ids that
+# trade places in ONE hop within the recovery patience (TRACKER_RECOVERY_LOST_PATIENCE_S) - each box on the
+# other's old box at IoU >= 0.5 - get their ids back (the queue's two-car swaps, Step 9.192). No new constant.
+TRACKER_SWAP_BACK = _os.environ.get("TRACKER_SWAP_BACK", "0") == "1"
 # ... and the same reset applies to the library's own stage-1/2 matches (a
 # confident match whose box width jumps > 1.5x against the prediction), and
 # the recovery gate also accepts overlap with the LAST OBSERVED box, so a

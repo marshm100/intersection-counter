@@ -916,3 +916,72 @@ def test_standing_birth_never_births_a_moving_weak_box(recovery_on, monkeypatch)
     out = run(be, scene, 30)
     assert be.byte_track.n_standing_births == 0
     assert ids(out) == []
+
+
+# ---- SWAP BACK (arm sw1, 2026-12-02) ---------------------------------------------------------
+def _box(x, w=30.0, y=240.0, h=20.0):
+    return (x - w / 2, y - h / 2, x + w / 2, y + h / 2)
+
+
+def _fake(tid, start, path, now):
+    """A confirmed track whose observed boxes were path {frame: x}; last box at `now`."""
+    from types import SimpleNamespace
+    obs = [(f,) + _box(x) for f, x in sorted(path.items())]
+    return SimpleNamespace(track_id=tid, start_frame=start, tracklet_len=len(obs), is_activated=True,
+                           obs_boxes=obs, last_obs_tlbr=np.asarray(_box(path[now]), dtype=np.float32))
+
+
+def _swap_bt(monkeypatch, now=20):
+    monkeypatch.setattr(cfg, "TRACKER_POSITION_RECOVERY", True)
+    monkeypatch.setattr(cfg, "TRACKER_SWAP_BACK", True)
+    bt = backend().byte_track
+    bt.frame_id = now
+    return bt
+
+
+def test_swap_back_exchanges_two_ids_that_traded_cars_in_one_hop(monkeypatch):
+    """Two standing cars at x=200 and x=240: id 1 (on 200) and id 2 (on 240) trade cars - id 2 hops
+    onto 200 at frame 17, id 1 hops onto 240 at frame 20. Swap back: id 1 is on 200 again."""
+    bt = _swap_bt(monkeypatch)
+    assert bt.lost_patience_frames == 5                 # 0.5 s at 10 fps
+    a = _fake(1, 1, {14: 200, 15: 200, 16: 200, 17: 200, 20: 240}, 20)   # was on 200, now on 240
+    b = _fake(2, 3, {14: 240, 15: 240, 16: 240, 17: 200, 18: 200, 19: 200, 20: 200}, 20)
+    assert bt._swap_back([a, b]) == 1
+    assert (a.track_id, b.track_id) == (2, 1)           # the box on 200 carries id 1 again
+    assert (a.start_frame, b.start_frame) == (3, 1)     # identity moves with the id
+    assert bt.n_swaps_back == 1
+    assert bt._swap_back([a, b]) == 0                   # histories restarted: never twice
+
+
+def test_swap_back_leaves_two_cars_that_drive_past_each_other(monkeypatch):
+    """Two cars driving through each other's places (boxes in between every frame) are not a swap."""
+    bt = _swap_bt(monkeypatch)
+    a = _fake(1, 1, {15: 200, 16: 208, 17: 216, 18: 224, 19: 232, 20: 240}, 20)
+    b = _fake(2, 1, {15: 240, 16: 232, 17: 224, 18: 216, 19: 208, 20: 200}, 20)
+    assert bt._swap_back([a, b]) == 0
+    assert (a.track_id, b.track_id) == (1, 2)
+
+
+def test_swap_back_needs_both_halves_within_the_patience(monkeypatch):
+    """Only one id moved (a theft, not a trade), or the trade is older than 0.5 s: no exchange."""
+    bt = _swap_bt(monkeypatch)
+    a = _fake(1, 1, {16: 200, 17: 200, 20: 240}, 20)
+    b = _fake(2, 1, {16: 240, 17: 240, 18: 240, 19: 240, 20: 240}, 20)   # b never left 240 ... and
+    b.last_obs_tlbr = np.asarray(_box(300), dtype=np.float32)            # is now far away
+    assert bt._swap_back([a, b]) == 0
+    a = _fake(1, 1, {10: 200, 20: 240}, 20)                              # A left 200 at frame 10: too old
+    b = _fake(2, 1, {10: 240, 20: 200}, 20)
+    assert bt._swap_back([a, b]) == 0
+
+
+def test_swap_back_off_changes_nothing_and_on_is_recorded(recovery_on, monkeypatch):
+    """Off is the default; on, a scene with no trade is tracked identically; the recipe records it."""
+    assert cfg.TRACKER_SWAP_BACK is False
+    scene = {f: [det(100.0 + 8 * f, 240.0), det(100.0 + 8 * f, 300.0)] for f in range(1, 31)}
+    off = run(backend(), scene, 30)
+    monkeypatch.setattr(cfg, "TRACKER_SWAP_BACK", True)
+    monkeypatch.setattr(BaseTrack, "_count", 0)
+    be = backend()
+    assert run(be, scene, 30) == off
+    assert be.byte_track.n_swaps_back == 0
+    assert tp._cfg_recovery_geom()["swap_back"] is True

@@ -241,6 +241,36 @@ def _decision_recs(bt, stage: str, tracks: list, dets: list, cost: np.ndarray, p
     return out
 
 
+# observed boxes kept per track for the swap-back test (arm sw1): it looks back the
+# recovery patience (0.5 s = 13 frames at 25 fps); 32 covers 30 fps with gaps
+_OBS_BOXES_KEPT = 32
+
+
+def _iou_tlbr(a, b) -> float:
+    ix = max(0.0, min(a[2], b[2]) - max(a[0], b[0])); iy = max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
+    inter = ix * iy
+    if inter <= 0:
+        return 0.0
+    return inter / ((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter)
+
+
+def _hop_from(track, now_box, other_box, since: int, now: int):
+    """The frame the track left a box ON other_box for now_box in ONE hop, or None: its latest
+    observation in [since, now) that overlaps other_box (IoU >= 0.5) but not now_box, with every
+    later observation before now already on now_box (a car that DROVE there passes boxes in between)."""
+    obs = [o for o in (getattr(track, "obs_boxes", None) or []) if since <= o[0] < now]
+    for k in range(len(obs) - 1, -1, -1):
+        b = obs[k][1:]
+        if _iou_tlbr(b, other_box) >= 0.5 and _iou_tlbr(b, now_box) < 0.5:
+            if all(_iou_tlbr(o[1:], now_box) >= 0.5 for o in obs[k + 1:]):
+                return obs[k][0]
+            return None
+    return None
+
+
+_SWAP_FIELDS = ("track_id", "start_frame", "tracklet_len", "app_mem")
+
+
 def _note_obs(track, tlbr, frame_id: int) -> None:
     """Record an OBSERVED box on the track: last_obs_tlbr + the last few
     observed centres (the exit-direction test reads them)."""
@@ -249,6 +279,9 @@ def _note_obs(track, tlbr, frame_id: int) -> None:
     hist = getattr(track, "obs_centers", None) or []
     hist.append((int(frame_id), float((tlbr[0] + tlbr[2]) / 2), float((tlbr[1] + tlbr[3]) / 2)))
     track.obs_centers = hist[-4:]
+    boxes = getattr(track, "obs_boxes", None) or []
+    boxes.append((int(frame_id), float(tlbr[0]), float(tlbr[1]), float(tlbr[2]), float(tlbr[3])))
+    track.obs_boxes = boxes[-_OBS_BOXES_KEPT:]
 
 
 def _reverse_jump_mask(tracks: list, det_tlbr: np.ndarray, max_deg: float,
@@ -380,6 +413,7 @@ class _RecoveringByteTrack(sv.ByteTrack):
                  appearance_veto: bool = False, appearance_thresh: float = 0.482,
                  appearance_near_w: float = 2.0, appearance_mem_s: float = 0.5,
                  standing_birth: bool = False, standing_birth_s: float = 2.0,
+                 swap_back: bool = False,
                  **kwargs):
         super().__init__(*args, **kwargs)
         self.stack_iou = float(stack_iou)
@@ -416,6 +450,11 @@ class _RecoveringByteTrack(sv.ByteTrack):
         self.standing_birth = bool(standing_birth)
         self.standing_frames = max(3, int(round(float(standing_birth_s) * fr)))
         self.n_standing_births = 0
+        # SWAP BACK (config.TRACKER_SWAP_BACK, arm sw1, 2026-12-02): two confirmed ids that
+        # traded places in one hop within the recovery patience get their ids back
+        self.swap_back = bool(swap_back)
+        self.n_swaps_back = 0
+        self.swap_log = None          # diagnostics: (abs frame, id now on A's old car, id now on B's)
         self.backfill = [] if collect_backfill else None
         # THE SAME-CAR CHECK (config.TRACKER_APPEARANCE_VETO, arm av1, 2026-10-10;
         # docs/plan_basis_2026-09-11.md "STAGE 2"): each track remembers what its car
@@ -532,6 +571,41 @@ class _RecoveringByteTrack(sv.ByteTrack):
             t_birth = float(1.0 - _m.iou_distance(first, last)[0, 0])
         return (self._abs(), int(track.track_id), bool(was_lost), int(self.frame_id - track.end_frame),
                 u_iou, u_fused, u_id, u_birth, t_iou, t_len, t_birth)
+
+    def _swap_back(self, took: list) -> int:
+        """Arm sw1. Of the confirmed tracks that took a box this frame, two (A, B) whose boxes are
+        apart (IoU < 0.5) where each box sits on the OTHER's box from within the recovery patience
+        and each got there in one hop (_hop_from) traded cars: exchange their identities (id, start
+        frame, tracklet length, appearance memory) - the Kalman state stays with the box it is on.
+        Both observation histories restart at this frame, so a pair is never swapped twice."""
+        conf = [t for t in took if t.is_activated and getattr(t, "last_obs_tlbr", None) is not None]
+        if len(conf) < 2:
+            return 0
+        now = int(self.frame_id); since = now - int(self.lost_patience_frames)
+        boxes = [tuple(float(v) for v in t.last_obs_tlbr) for t in conf]
+        used: set = set()
+        n = 0
+        for i in range(len(conf)):
+            if i in used:
+                continue
+            for j in range(i + 1, len(conf)):
+                if j in used or _iou_tlbr(boxes[i], boxes[j]) >= 0.5:
+                    continue
+                a, b = conf[i], conf[j]
+                if (_hop_from(a, boxes[i], boxes[j], since, now) is None
+                        or _hop_from(b, boxes[j], boxes[i], since, now) is None):
+                    continue
+                for fld in _SWAP_FIELDS:
+                    va, vb = getattr(a, fld, None), getattr(b, fld, None)
+                    setattr(a, fld, vb); setattr(b, fld, va)
+                for t, bx in ((a, boxes[i]), (b, boxes[j])):
+                    t.obs_boxes = [(now,) + bx]
+                if self.swap_log is not None:
+                    self.swap_log.append((self._abs(), int(b.track_id), int(a.track_id)))
+                used.update((i, j)); n += 1
+                break
+        self.n_swaps_back += n
+        return n
 
     def _retire_twins(self, took: list) -> set:
         """Ids of confirmed tracks to retire this frame: of two that both took a box,
@@ -1043,6 +1117,8 @@ class _RecoveringByteTrack(sv.ByteTrack):
                         removed_stracks.append(t)
                 activated_starcks = [t for t in activated_starcks if t.track_id not in gone]
                 refind_stracks = [t for t in refind_stracks if t.track_id not in gone]
+        if getattr(self, "swap_back", False):
+            self._swap_back(activated_starcks + refind_stracks)
 
         self.tracked_tracks = [
             t for t in self.tracked_tracks if t.state == _TrackState.Tracked
@@ -1313,6 +1389,7 @@ class ByteTrackBackend:
             "appearance_mem_s": float(getattr(_cfg, "TRACKER_APPEARANCE_MEM_S", 0.5)),
             "standing_birth": bool(getattr(_cfg, "TRACKER_STANDING_BIRTH", False)),
             "standing_birth_s": float(getattr(_cfg, "TRACKER_STANDING_BIRTH_S", 2.0)),
+            "swap_back": bool(getattr(_cfg, "TRACKER_SWAP_BACK", False)),
         }
         self._init_kwargs = {
             "track_thresh": track_activation_threshold,

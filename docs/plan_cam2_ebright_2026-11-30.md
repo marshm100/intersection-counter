@@ -320,3 +320,22 @@ reproduced owned JOINs as robberies (thief id, victim id, frame); a robbery is a
   adjacent car in general; the five refusal/assignment/merge levers measured so far (9.183-9.190) each reached
   <= ~10% of it. The swap share (64) is the one shape a pairwise rule could still target (two ids exchanging
   adjacent boxes within a few frames) - unmeasured whether such a rule is cheaper than the s25 guards.
+
+## ARM sw1 DECLARED 2026-12-02 (BEFORE re-tracking; operator: "Dont price it, fix it"): SWAP BACK
+Target: 9.192's two-car swaps - two ids exchange two neighbouring cars (64 of 275 first links at cam2 0700), and more
+generally any two confirmed ids that trade places in one hop.
+Rule (knob TRACKER_SWAP_BACK, default OFF): after all matching in a frame, two confirmed tracks A and B that both took
+a box, their boxes now apart (IoU < 0.5), where A's box sits on B's last box from within the recovery patience
+(lost_patience_s = 0.5 s) and B's box on A's (IoU >= 0.5 each), and each got there in ONE HOP (every observation since
+it left its old place is on its new box - a car that drove there passes through boxes in between) - the two ids are
+exchanged back from this frame on: id, start frame and tracklet length move with the id; the Kalman state stays with
+the box. No new constant: IoU 0.5 (the library's stage-2 / the census anchor) and the existing 0.5 s patience.
+Recorded in recovery_geom ("swap_back") and the dump meta (swaps_back) only when on. The frames between the two
+halves of a swap keep the wrong id (one id rides the neighbour for <= 0.5 s and comes back) - not repaired.
+Tests: off = the ids stay swapped; on = each id is back on its own car; two cars that DRIVE past each other (through
+boxes in between) are never exchanged.
+BARS (as sb1): (1) queue-theft tracks fall on every cam2 window (census 480 / 495 / 1059); (2) chains on every cam2
+window: wrong switches do not rise, one-track does not fall, breaks rise less than switches fall; (3) fleet vs 92.10
+on the G-DEF-1 letter + 5/95 per window. Ship only on the operator's go.
+PREDICTION: reach <= ~20% of the queue thefts (the swap share); swaps in moving traffic repaired too; the risk is a
+twin pair (two ids, one car + its part box) exchanging boxes being taken for a swap - harmless for counting.
