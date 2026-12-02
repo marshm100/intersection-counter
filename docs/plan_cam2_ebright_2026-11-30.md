@@ -339,3 +339,18 @@ window: wrong switches do not rise, one-track does not fall, breaks rise less th
 on the G-DEF-1 letter + 5/95 per window. Ship only on the operator's go.
 PREDICTION: reach <= ~20% of the queue thefts (the swap share); swaps in moving traffic repaired too; the risk is a
 twin pair (two ids, one car + its part box) exchanging boxes being taken for a swap - harmless for counting.
+
+## cam2 SB right (11/24 failing bins, +123) traced to the SAME far-road queue (Step 9.195, 2026-12-02, rf1 DBs)
+- 1600 is a SWAP, not extras: SB right +71 and SB thru -84 in the same bins (the SB approach balances). 0700 / 1100
+  have SB right AND SB thru over (+20/+73, +32/+34): extra SB counts there.
+- The surplus is on the `full` path (both gates witnessed): at 1600 `full` alone is 335 vs Miovision's whole SB right 270.
+- NOT doubles: coexisting counted twins on one car 13 / 5 / 6 tracks; sequential SB-right fragments (gap <= 2 s,
+  < 60 px) 8 / 18 / 25 at most (some are queued cars following each other).
+- Heading change does not separate right from thru in image space (17% of counted thru turn >= 60 deg).
+- ON VIDEO (screenshots/cam2_sbright_endleft_1600.png, 16 of the 40 1600 "rights" ending at x < 420): most are
+  LONG tracks (334-1015 frames = 13-40 s) that slide along the far road ON the W gate line through the queued cars
+  (1283, 3125, 1260, 9230 runs to the left edge). The far road's queue is the queue the theft line studies
+  (9.183-9.192): an id sliding car to car along it collects an N-gate entry and a W-gate exit.
+- READING (unproven per car): cam2 SB right's 1600 surplus is the queue-slide fault, not a classification fault.
+  sw1 (swap back) is on the fleet now; its cam2 SB right / SB thru cells are the first test. If they do not move,
+  the next fix is in the same family (an id may not ride the queue car to car), judged on these cells.
