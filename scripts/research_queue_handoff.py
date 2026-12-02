@@ -71,6 +71,27 @@ def s25_cost(pred, obs, box):
     return c
 
 
+import pyarrow.parquet as _pq
+_t = _pq.read_table(parquet_path(proj, cam, chash, variant),
+                    columns=["frame_idx", "bbox_x1", "bbox_y1", "bbox_x2", "bbox_y2"]).to_pandas()
+_t = _t[(_t.frame_idx >= f0) & (_t.frame_idx < f1)]
+raw = {int(f): g[["bbox_x1", "bbox_y1", "bbox_x2", "bbox_y2"]].values.astype(float) for f, g in _t.groupby("frame_idx")}
+del _t
+
+
+def follow(box, f_from, f_to):
+    """research_dup_boxes' chain through the raw detections: nearest centre within 0.6 widths"""
+    cur = np.asarray(box[:4], float); step = 1 if f_to > f_from else -1; path = {}
+    for f in range(f_from + step, f_to + step, step):
+        g = raw.get(f)
+        if g is None or not len(g): continue
+        c = (cur[:2] + cur[2:]) / 2; cc = (g[:, :2] + g[:, 2:4]) / 2
+        dd = np.hypot(cc[:, 0] - c[0], cc[:, 1] - c[1]); k = int(np.argmin(dd))
+        if dd[k] > 0.6 * max(cur[2] - cur[0], 1.0): continue
+        cur = g[k, :4].astype(float); path[f] = cur
+    return path
+
+
 C = defaultdict(Counter); ages = []; num = defaultdict(list); n_ev = 0
 for e in ev:
     if e["kind"] != "JOIN": continue
@@ -141,6 +162,37 @@ for e in ev:
                         f"{'ITS OWN previous place' if own else 'another box'}; "
                         f"{'taken by another id' if taker is not None else 'left unmatched'} ({stage})"] += 1
                     num["9.190 thief cost chosen"].append(dr[5]); num["9.190 thief cost runner-up"].append(dr[7])
+                # ---- Step 9.191: why is a carless id alive next to the queue? the thief's life story ----
+                C["9.191 thief state at the hand-off"][f"{'LOST' if tr[0][3] else 'tracked'} ({stage})"] += 1
+                trec = recs[tp]
+                born = trec[0]
+                num["9.191 thief age at hand-off (s)"].append((h - born[0]) / 25.0)
+                C["9.191 thief born"][("ON this car (IoU >= 0.5 w/ anchor)" if iou1(born[6], ref) >= 0.5 else "elsewhere")
+                                      + f", {'< 2 s' if h - born[0] < 50 else '2-10 s' if h - born[0] < 250 else '> 10 s'} before"] += 1
+                if tlast is not None and iou1(tlast[6], box) >= 0.5:
+                    # a TWIN: the thief was already on the taken box - how long did two ids share the car?
+                    both = sum(1 for r2 in trec if h - 250 <= r2[0] < h and iou1(r2[6], ref) >= 0.5
+                               and (r2[0], op) in log and iou1(log[(r2[0], op)][6], ref) >= 0.5)
+                    C["9.191 twin: frames both ids matched on this car (last 10 s)"][
+                        "0" if both == 0 else "1-5" if both <= 5 else "6-25" if both <= 25 else "> 25"] += 1
+                elif tlast is not None:
+                    # a carless id from elsewhere: what became of ITS OWN car (its last real box, followed forward)?
+                    pth = follow(tlast[6], tlast[0], h)
+                    gap = h - tlast[0]
+                    d_w = float(np.hypot(*(((np.asarray(tlast[6][:2]) + np.asarray(tlast[6][2:])) -
+                                           (np.asarray(box[:2]) + np.asarray(box[2:]))) / 2))) / max(tlast[6][2] - tlast[6][0], 1.0)
+                    num["9.191 thief's last box -> taken box (widths)"].append(d_w)
+                    if h - 1 in pth or h in pth:
+                        cb = pth.get(h, pth.get(h - 1))
+                        c0 = (np.asarray(tlast[6][:2]) + np.asarray(tlast[6][2:])) / 2
+                        moved = np.hypot(*((cb[:2] + cb[2:]) / 2 - c0)) >= 0.5 * max(tlast[6][2] - tlast[6][0], 1.0)
+                        holder = next((p for (bb, p) in by_box.get(h, []) if iou1(bb, cb) >= 0.5 and p != tp), None)
+                        k = (f"its car still detected{' (moved off)' if moved else ''}, "
+                             f"{'HELD BY ANOTHER ID (robbed itself)' if holder is not None else 'held by no id'}")
+                    else:
+                        k = "its car no longer detected (gone / hidden)"
+                    C["9.191 thief from elsewhere: its own car at the hand-off"][
+                        f"{k}; thief unmatched {'1 f' if gap == 1 else '2-5 f' if gap <= 5 else '6-25 f' if gap <= 25 else '> 25 f'}"] += 1
         elif mm is not None:
             C["owner in the hand-off frame"]["left without a box (miss log)"] += 1
             pred, obs = mm[4], (mm[5] if mm[5] is not None else ob[-1][6])

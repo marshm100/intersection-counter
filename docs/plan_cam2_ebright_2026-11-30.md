@@ -280,3 +280,20 @@ research_queue_handoff.py (9.190 lines; log runs/v2_week1/qhandoff/choice190_070
 - What is left, all unmeasured: (a) the part boxes themselves (pass-1 detection), (b) why a carless id is alive near
   the queue at all - lost patience / the 42 twins already on the car (twin retirement exists: TRACKER_TWIN_RETIRE,
   arm dt1 2026-10-11, default OFF - read its verdict in plan_basis before touching it).
+
+## Why a carless id is next to the queue: the ids SLIDE ALONG THE QUEUE (Step 9.191, 2026-12-02, cam2 0700 replay)
+research_queue_handoff.py (9.191 lines; log runs/v2_week1/qhandoff/life191_0700.log), the 143 two-box hand-offs.
+- Thief at the hand-off: LOST 69 (s25 55, s1 14), tracked 74. Age median 5.6 s (quartiles 3.8-13.9); born elsewhere
+  134, born on this car 9. A young id that arrived with its own car, not a stale ghost.
+- From elsewhere (101): its own last box was 0.55 widths away (median; 0.42-0.71) - the NEXT car in the queue - and
+  that car was, at the hand-off: still detected and HELD BY ANOTHER ID 67 (the thief had itself been robbed),
+  still detected and held by no id 12, no longer detected 22.
+- "Already on the taken box" (42): both ids matched on this car together in the last 10 s in 0 frames for 27 - they
+  alternate on one car (a flip-flop), not a standing twin; simultaneous twins 15 (1-5 f 7, 6-25 f 2, > 25 f 6).
+- READING: the queue theft is mostly a CASCADE - id B takes car a's box from A, A (now carless, a car-width away)
+  takes car b's leftover box, and so on: each id slides one car along the queue. Two-thirds of the thieves from
+  elsewhere were themselves robbed first. A chain has one first link; stopping it would stop the links after it.
+  dt2 (retire the younger twin + no nested births; built, OFF: fleet +0.92 but cam2 labels 13 worse / 2 better,
+  queued cars nested in the leader's box retired or never born) targets the 15 standing twins, not the cascade.
+- NEXT (open): follow each cascade back to its FIRST link (the robbery that robbed no robbed id) and measure what
+  starts it - a newly arrived car's id over-shooting into the queue, a birth inside the queue, or a car pulling out.
