@@ -220,3 +220,30 @@ neither box moved in +-10 s (undecided: two cars standing through a red look lik
   move with it, or does it emerge as its own car). A single-frame merge or guard cannot do it; any fix must use the
   pair's history. Unproven: whether the part box's flicker or its fixed offset in the full box tells them apart early
   enough to matter at the hand-off.
+
+## The pair's PAST does separate them (Step 9.188, 2026-12-02, cam2 0700)
+scripts/research_queue_doubles.py now also follows both boxes BACK 1 s / 2 s (what the tracker knows at the hand-off;
+no future) and scores each feature by AUC (TWO vs ONE, decided pairs) and by REACH = share of real doubles a merge
+rule would take while wrongly merging <= 5% of the two-car pairs. Log runs/v2_week1/qhandoff/doubles188_0700.log.
+  feature (1 s back)                          hand-off pairs (89 ONE / 26 TWO)       all stopped pairs (1698 / 577)
+  pair IoU now (9.187's single frame)         AUC 0.61, reach 17%                    AUC 0.89, reach 54%
+  sep_min: lowest IoU of the pair in the past AUC 0.86, reach 52% (ONE med 1.00,     AUC 0.93, reach 54%
+                                              TWO 0.22)
+  distinct: share of past frames seen as 2    AUC 0.80, reach 52% (ONE med 0.00,     AUC 0.79, reach 30%
+                                              TWO 0.50)
+  rel_std: spread of the inner box's place    AUC 0.92, reach 85% - but only on      AUC 0.78, reach 16%
+  inside the outer box                        pairs seen apart >= 3 f (20 ONE/17 TWO)
+  (2 s back: the same within +-0.05)
+- READING: at the hand-off the stolen part box is usually NEW - half the real doubles were never a distinct box
+  in the second before (the full box's follower and the part box's are the same box: sep_min 1.00). A hidden second
+  car was seen apart from the first before (sep_min 0.22). So the rule the data points at is causal: a box nested in
+  a box another track holds, with NO distinct past of its own at that place, is that car's part box.
+- REACH: ~half of the 89 real doubles at <= 5% wrong merges of the 26 two-car pairs; with the 28 undecided and the
+  19 swaps / 45 third boxes of 9.186 outside it, roughly 45-60 of the 287 owned hand-offs (~10% of the 480 theft
+  tracks at 0700). Modest.
+- UNPROVEN: the TWO side is 26 pairs (5% = ONE pair, so the threshold is noisy); the ONE / TWO yardstick is the
+  nearest-centre follow test, not labels; and the cost side is not measured - the 9.186 cover guard refused 7930 s25
+  matches for 76 hand-offs, and whether "no distinct past" cuts that cost to something acceptable is the open number.
+- NEXT (open): the offline guard again with the past condition - at s25, refuse a box nested (cover >= 0.6) in a box
+  another track took this frame AND with no distinct box at that place in the past 1 s; count refusals vs census
+  hand-offs on the 0700 replay before building anything.

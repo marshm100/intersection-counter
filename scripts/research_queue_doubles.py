@@ -93,6 +93,68 @@ def verdict(a, b, f):
     return ("ONE" if moved else "STILL"), None
 
 
+LOOK = (int(round(1.0 * float(fps))), int(round(2.0 * float(fps))))   # 1 s and 2 s of PAST only (Step 9.188)
+
+
+def history(a, b, f, N):
+    """What the tracker could know at frame f: follow both boxes BACK N frames (research_dup_boxes' chain). Per
+    past frame where both followers hold a box: are they distinct (IoU < 0.95; a missing part box makes its follower
+    snap onto the full box), and where the inner box sits in the outer box's own coordinates (x1 y1 x2 y2 as
+    fractions of the outer box). distinct = share of the N frames the pair was seen as two boxes (flicker);
+    rel_std = mean spread of the inner box's place in the outer; rel_drift = farthest the inner's place was from
+    its place at f (a second car rolling up behind moves inside the outer box; a part box stays put);
+    sep_min = lowest IoU between the two followers in the past (a car that was apart before)."""
+    pa, pb = follow(a, f, f - N), follow(b, f, f - N)
+    aa = (a[2] - a[0]) * (a[3] - a[1]); ab = (b[2] - b[0]) * (b[3] - b[1])
+    (o0, po), (i0, pi) = ((a, pa), (b, pb)) if aa >= ab else ((b, pb), (a, pa))
+
+    def rel(o, i):
+        w = max(o[2] - o[0], 1.0); h = max(o[3] - o[1], 1.0)
+        return np.array([(i[0] - o[0]) / w, (i[1] - o[1]) / h, (i[2] - o[0]) / w, (i[3] - o[1]) / h])
+    r0 = rel(o0, i0); rs = []; distinct = 0; sep = 1.0
+    for ff in set(po) & set(pi):
+        v = iou1(po[ff], pi[ff]); sep = min(sep, v)
+        if v < 0.95: distinct += 1; rs.append(rel(po[ff], pi[ff]))
+    rs = np.asarray(rs)
+    return {f"distinct_{N}": distinct / N,
+            f"rel_std_{N}": float(rs.std(axis=0).mean()) if len(rs) >= 3 else float("nan"),
+            f"rel_drift_{N}": float(np.abs(rs - r0).max()) if len(rs) else float("nan"),
+            f"sep_min_{N}": sep}
+
+
+def auc(pos, neg):
+    """P(a random TWO scores above a random ONE); 0.5 = no separation"""
+    pos, neg = np.asarray(pos, float), np.asarray(neg, float)
+    pos, neg = pos[np.isfinite(pos)], neg[np.isfinite(neg)]
+    if not len(pos) or not len(neg): return float("nan")
+    allv = np.concatenate([pos, neg]); rk = allv.argsort().argsort() + 1.0
+    # average ranks for ties
+    for v in np.unique(allv):
+        m = allv == v
+        if m.sum() > 1: rk[m] = rk[m].mean()
+    return float((rk[:len(pos)].sum() - len(pos) * (len(pos) + 1) / 2) / (len(pos) * len(neg)))
+
+
+def separation(rows_):
+    """Per history feature: AUC (TWO above ONE), and at the threshold that keeps the wrong merges of TWO pairs
+    <= 5%, the share of ONE pairs (real doubles) that a merge rule would reach. Decided pairs only."""
+    one = [x for x in rows_ if x["v"] == "ONE"]; two = [x for x in rows_ if x["v"] == "TWO"]
+    print(f"  SEPARATION (decided: ONE {len(one)}, TWO {len(two)}); a merge rule merges when the feature is LOW "
+          "(ONE-like) - reach = ONE pairs merged at <= 5% of TWO pairs merged:")
+    keys = ["iou", "cover", "area"] + [k for k in rows_[0] if k.split("_")[0] in ("distinct", "rel", "sep")]
+    for k in keys:
+        po = np.asarray([x[k] for x in two], float); ne = np.asarray([x[k] for x in one], float)
+        a = auc(po, ne); flip = a < 0.5
+        if flip: po, ne, a = -po, -ne, 1 - a          # orient so that TWO scores higher
+        po, ne = po[np.isfinite(po)], ne[np.isfinite(ne)]
+        if not len(po) or not len(ne): continue
+        thr = np.percentile(po, 5)                     # merge when below: <= 5% of TWO merged
+        reach = float((ne < thr).mean())
+        print(f"    {k:14} AUC {a:.2f} {'(low = TWO)' if flip else '(high = TWO)'}  "
+              f"ONE median {np.median(ne if not flip else -ne):.3f}  TWO median {np.median(po if not flip else -po):.3f}  "
+              f"reach {reach:.0%} of ONE (n {len(ne)}) at <= 5% TWO (n {len(po)})")
+
+
 def feats(a, b):
     """pair geometry, a/b = raw rows; 'small' = the smaller box"""
     aa = (a[2] - a[0]) * (a[3] - a[1]); ab = (b[2] - b[0]) * (b[3] - b[1])
@@ -133,7 +195,9 @@ print(f"{variant}: {len(pairs)} hand-off pairs (owner box, taken box) on the sam
 def report(name, items):
     rows_ = []
     for f, a, b in items:
-        v, dt = verdict(a, b, f); x = feats(a, b); x["v"] = v; x["dt"] = dt; rows_.append(x)
+        v, dt = verdict(a, b, f); x = feats(a, b); x["v"] = v; x["dt"] = dt
+        for N in LOOK: x.update(history(a, b, f, N))
+        rows_.append(x)
     C = defaultdict(Counter)
     for x in rows_:
         band = "0.3-0.45" if x["iou"] < 0.45 else "0.45-0.6" if x["iou"] < 0.6 else "0.6-0.8" if x["iou"] < 0.8 else ">=0.8"
@@ -152,6 +216,7 @@ def report(name, items):
         for vv in ("ONE", "TWO", "STILL"):
             a = np.asarray([x[key] for x in rows_ if x["v"] == vv])
             if len(a): print(f"  {key:10} {vv}: n {len(a)} median {np.median(a):.2f} q {np.percentile(a, 25):.2f}-{np.percentile(a, 75):.2f}")
+    separation(rows_)
     return rows_
 
 
