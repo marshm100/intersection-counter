@@ -394,3 +394,19 @@ within noise, and one window falls by a full point for a reason not looked at.
 - Knob stays built, default OFF. Ship only on the operator's go; recommendation: do NOT ship on this evidence (+0.09 is
   noise, cam5 1600 -1.0 unexplained, bar 2 unmeasured). Next in the family, per 9.196: the near->far hop itself - the
   ground-point speed of one recovery (1283 moved 0.44 box heights in one frame) is the unmeasured physical test.
+
+## The ground-point speed test does not separate the near->far hop either (Step 9.198, 2026-12-02, study_1600 dump, rf1 DB)
+scripts/research_ground_hops.py WINDOW S [--persist|--resid] [--ids ..] - ground point = bottom-centre of the box, in
+units of the LARGER box height. Hit rates on counted SB right (target) / SB thru / NB left / EB right:
+  raw step >= 0.3 heights/frame (p99 of all steps)     62.1% / 87.6% / 63.9% / 74.1%
+  raw step >= 0.6 heights/frame (p99.9)                17.2% / 23.5% / 19.7% / 24.1%
+  vs the car's OWN motion (median of 4 obs after vs the 4 before extrapolated), misplacement >= 0.8 heights
+                                                       50.5% / 42.0% / 49.1% / 54.6%
+- Witnesses: 1283 hits every form (raw 0.84/frame; residual 2.69). 9230 hits NONE: its hop came after a 9-frame gap
+  (0.1 heights/frame, a plausible speed), and the far car sits further up the SAME image direction the near car was
+  creeping, so its own-motion extrapolation half covers the hop (residual <= 0.74).
+- READING: on this camera a correct track's ground point jumps as far as a hop does - part boxes and flicker move the
+  bottom edge by a box height in one frame (residual p99.9 = 1.56). Like box scale (9.196), no ground-point threshold
+  hits SB right more than the correct movements beside it. NOT BUILT. Two geometric families (scale, ground speed) are
+  now priced on the same witnesses; the hop is not visible in a track's own boxes. Left: the MATCH that made it - which
+  stage (s25 recovery vs s1/s2) took the far box and what the competing near-car detection was at that frame.
