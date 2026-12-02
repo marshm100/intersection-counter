@@ -279,4 +279,4 @@ research_queue_handoff.py (9.190 lines; log runs/v2_week1/qhandoff/choice190_070
   nor the thief's (it had no alternative). Refusing the leftover is the priced-and-rejected guard (9.186 / 9.189).
 - What is left, all unmeasured: (a) the part boxes themselves (pass-1 detection), (b) why a carless id is alive near
   the queue at all - lost patience / the 42 twins already on the car (twin retirement exists: TRACKER_TWIN_RETIRE,
-  off since arm av1's ruling - check its history before touching it).
+  arm dt1 2026-10-11, default OFF - read its verdict in plan_basis before touching it).
