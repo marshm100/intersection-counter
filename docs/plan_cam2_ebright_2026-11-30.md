@@ -484,3 +484,16 @@ elsewhere. Knob stays OFF; not shipped.
   a box to the track whose recent box it overlaps; on a moving queue a FOLLOWING car's box overlaps the leader's recent
   box too, so the rule may give a follower to the leader's id. That is a hypothesis, not read on any track.
 - sw1 stays as it was (not shipped, no removal trial needed).
+
+## of1 LOSSES READ (2026-12-02, Step 9.202; operator: "read cam4 07:00"; cell-by-cell control sw1c vs of1)
+The follower hypothesis above is NOT supported: the rule barely touched the windows that fell.
+- cam4 07:00 (-2.3): over the whole 2-hour window of1 moved 6 vehicles between cells (movement totals vs control: NB thru
+  +1, SB thru +1, every other movement identical). The -2.3 is ONE cell: SB thru 07:30, ref 258, control 270 (inside
+  the 12.9 tolerance by 0.1), of1 271 (outside). One car on a cell already at the edge; 45 cells, one is 2.2 points.
+- cam1 07:00 (-1.5): 36 vehicles moved; one cell lost (NB thru 08:00, 263 -> 264 vs 251, tol 12.6). Same kind.
+- cam5 07:00 (-1.1): 28 moved; one cell lost (NB thru 08:00, 271 -> 269 vs 284, tol 14.2). Same kind.
+- cam2 11:00 (-1.8): 54 moved; two cells lost (EB right 11:30 50 -> 51 vs 45; NB thru 11:45 157 -> 161 vs 152).
+- Fleet: 660 vehicles moved between cells; 13 cells won, 15 lost. Outside cam2, of1 is threshold noise; the real
+  movement is cam2's (SB right 08:00 / 08:45 / 17:00 / 17:30 won, SB right 16:45 lost, EB left / SB thru 17:00 won).
+- What this means for the letter: the -0.27 is honest by the letter and is made of edge flips of 1-2 cars. It is not a
+  ruin. The verdict stands (FAIL, not shipped) unless the operator rules otherwise; no argument is made here.
