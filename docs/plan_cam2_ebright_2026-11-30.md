@@ -410,3 +410,30 @@ units of the LARGER box height. Hit rates on counted SB right (target) / SB thru
   hits SB right more than the correct movements beside it. NOT BUILT. Two geometric families (scale, ground speed) are
   now priced on the same witnesses; the hop is not visible in a track's own boxes. Left: the MATCH that made it - which
   stage (s25 recovery vs s1/s2) took the far box and what the competing near-car detection was at that frame.
+
+## The match that made the hops: s25 gave a briefly lost STANDING car's box to a different id (Step 9.199, 2026-12-02)
+scripts/research_hop_match.py VARIANT ID:F0:F1 ... (whole-window in-process replay, match + decision logs on; the
+replay agrees with the dump on 9230's rows 28/28, 1283's 23/31; trace in runs/v2_week1/hop_match_study_1600.log).
+- 9230 (f1548445): the near car was detected at 0.89 until f1548435, then its box SHRANK FROM THE LEFT (left edge 384 ->
+  397 -> 400, right edge fixed) and it went undetected for 6 frames. The shrinking box walked the centre right, so the
+  Kalman velocity carried 9230's prediction up and right for 9 frames - onto the far standing car. The far car's own id
+  9176 had held it (IoU ~1) for many frames, missed it at f1548440-442, took only a part box at f1548443, and was lost
+  ONE frame when the car's full box came back at f1548445 (0.51). s25 greedy, cheapest first: 9230 (lost 9, drifted
+  prediction, cost 0.116) beat 9176 (lost 1, cost 0.173). The near car's own box (347,120,434,155 at 0.91) was 9230's
+  runner-up (cost 0.427) and was born as a NEW id 9256. Result: the near car's N entry and the far car's W exit on one
+  id (counted SB right); the far car's id 9176 ends.
+- 1283 (f1456536): born on a PART box of a large near vehicle (1279, ~115 px wide; 1283's boxes ~60 px inside it), it
+  rode that vehicle's part boxes through two s25 recoveries (lost 9, then lost 2), then - a tracked track left over by
+  s1/s2 - s25 took a 23x15 box of the far car the standing id 1271 had held (1271 lost at that moment; it re-matched by
+  s1 at f1456543 with 1283 as the rival). It passed s25's 0.2 IoU floor by a hair (0.21 against the last observed box)
+  and the 0.3 width-ratio floor at 0.40.
+- READING: the hop is not visible in the track's own boxes (9.196, 9.198) because it is a decision between two
+  claimants: s25 ranks by centre distance alone and does not ask whose box it was. Both times the box had an owner that
+  had held it for seconds and was lost for 1 frame; the taker's claim was a prediction that had drifted (9230) or a
+  part box of another vehicle (1283). Candidate rule (NOT built, NOT priced): OWNER FIRST in s25 - a box that overlaps
+  (IoU >= 0.5, the census anchor) one of a lost-within-patience track's recent OBSERVED boxes is that track's before any
+  pair is costed by centre distance. Lesson 2026-12-02 (s25 refusal guards) applies: price it over ALL s25 matches of a
+  window (how many recoveries change hands, and whether the new owner is the right one) before building.
+- Unproven: that the other SB-right extras are this event (2 witnesses traced). 9176/1271 being briefly lost is the
+  standing-car detection flicker of the far road; how often an owner is in s25's candidate list at the moment its box
+  is taken is the census this needs.
