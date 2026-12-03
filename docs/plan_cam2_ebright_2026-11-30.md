@@ -534,3 +534,14 @@ BAD NEWS FIRST: EB right is still untouched at 0700 (+91 -> +90), and two window
 - READING: three different id-repairs on the far queue (sw1, of1, qc1/qc2) each move 0700 EB right by <= 4 of +91. The
   ids are being changed by the hundreds and the 0700 EB-right count does not follow. Whatever makes the 0700 excess, it
   is not visible to any of these; the next step needs a count by eye of the cars, not another id rule.
+
+## THE 0700 EB-RIGHT EXCESS IS MIOVISION'S 08:00-09:00 HOUR (2026-12-03, Step 9.205; sw1c DB, per 15-min bin)
+- Ours / Miovision EB right: 07:00 30/27, 07:15 28/23, 07:30 40/36, 07:45 44/40 - then 08:00 33/11, 08:15 22/8, 08:30
+  26/11, 08:45 35/11. Miovision's EB right drops to ~a quarter at exactly 08:00 and stays there; EVERY other movement
+  matches ours across 08:00 (EB left 25/27, EB thru 12/10, NB thru 235/234, SB right 69/76 ...), and no movement in
+  Miovision picks up the missing ~30 per bin. The four failing 0700 EB-right bins are exactly 08:00-08:45.
+- The operator's own ebr1 verdicts on the 17 audited events after 08:00: 14 correct right turns, 3 thefts. ~82% of
+  our 116 = ~95 real EB-right turns in 08:00-09:00 against Miovision's 41.
+- 11:00 and 16:00 have no such step: steady +0..+30% per bin (16:30 122/94) - those are real targets.
+- READING: ~75 of the 0700 +91 is the reference, not the software. This is why sw1 / of1 / qc1 / qc2 could not move
+  it. A dev yardstick defect; what to do with those four cells is the operator's call (no rule changed here).
