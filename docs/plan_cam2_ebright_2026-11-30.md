@@ -574,3 +574,5 @@ all 12 windows it is near-neutral and cam2 itself does not improve. No 12-window
   Either the rule also moves some real right turns at 07:00/11:00, or those hours' SB right excess has another cause.
   Not read on video yet - that is the next read (07:00 / 11:00 SB-right tracks the rule moves, ~20 per window).
 - Unproven: whether every moved track is right (only the 16:30 bin was read by eye). EB right 11:00/16:00 not started.
+- eg2r RESULT (runs/v2_week1/fleet_eg2r_cam2.log): the October grazed-exit rule as-is on cam2 vs sw1c: 0700 86.0 -> 86.0,
+  1100 89.1 -> 86.1 (-3.0), 1600 78.0 -> 74.5 (-3.5); cam2 mean -2.17. It makes cam2 worse, 16:00 most. Stays OFF.
