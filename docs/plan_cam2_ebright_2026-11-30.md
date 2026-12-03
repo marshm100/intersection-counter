@@ -623,3 +623,7 @@ window -1.0 vs -3.0), by a hair on the first. Matches the offline check window f
 - READING: at 07:00 the extra SB cars are mostly real by eye (1 double in 49); Miovision counts fewer SB through cars
   in saturated greens than we see. That is the xe "cost" at 07:00/11:00. It strengthens the case that xe is right and
   the 07:00/11:00 SB-thru cells are a yardstick limit - but one minute is one minute, not a window.
+
+## SHIPPED (2026-12-03, Step 9.206g): operator "Ship it" - EXIT_BY_END default ON. The new default's fleet is 92.13 on
+the 12 windows (runs/v2_week1/fleet_xe.log, xe_* DBs). Open: the cam2 07:00/11:00 SB surplus (+4-5% vs Miovision; one
+minute by eye sides with ours) and cam2 EB right 11:00/16:00 (not started).

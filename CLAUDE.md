@@ -45,7 +45,11 @@ RIG_TRACK_FOLD default ON (2026-11-30, operator go "Ship it" after arm rf1: of t
 lockstep, the rear one is rejected when a trailer crop classifier averages >= 0.5 over 16 of its boxes - a towed trailer is
 no longer a second vehicle; held-out-camera fleet 91.91 -> 92.10, cam4 1100 +2.1, none worse, 56/56 folds real trailers on
 video; model models/rig_trailer_crop2.pt, gitignored like the detector weights - a run without it skips the fold and
-says so in stats['rig_fold']). SEVENTEEN rules.
+says so in stats['rig_fold']). THE EXIT IS WHERE THE CAR WENT EXIT_BY_END default ON (2026-12-03, operator "Ship it"
+after arm xe: a fully witnessed track whose last moving spot is driven >= 90% by the same entry's journeys to another exit and
+<= 5% to its counted one takes that exit - cam2 SB through cars riding the W line were SB right; fleet 92.12 -> 92.13 vs sw1c,
+letter PASS, cam2 -0.74 (SB thru at 07:00/11:00, where a by-eye minute count sides with ours over Miovision), SB right failing
+bins 11 -> 6, labels 448 -> 449). EIGHTEEN rules.
 NOTE 2026-11-20 (Steps 9.124-9.126): the fracture rule, bound-chain guard, turn merge, the S5 merge_borderline flag and
 TRACKLET_LINKER_EXCLUSIVE are DELETED; the linker is the only fragment rule and a linker failure flags the run (state 'error',
 not applied). Mentions of them above are history.
@@ -67,7 +71,7 @@ NOTE on the gx2 ship: it MISSED the G-DEF-1 letter by 0.20 on one clause (cam1's
 clause was written to stop a default that RUINS a window; that is not this. Do not treat the
 miss as precedent for arguing a letter down without a ruling. Older plan docs' "operating
 notes" that require env flags are superseded. To improve the default: change it, run all
-12 windows (scripts/fleet_flags.py, FLEET_WORKERS parallel), compare to 92.10 (11 windows, the rf1 default of 2026-11-30), ship on a
+12 windows (scripts/fleet_flags.py, FLEET_WORKERS parallel), compare to 92.13 (12 windows vs the same-day control sw1c, the xe default of 2026-12-03), ship on a
 fleet PASS (docs/plan_default_2026-09-10.md). The four windows shipped by hand on 09-09
 and the fleet reprocess on 09-10 are the last per-window applies. (cam4 1600's 70.2-by-ruling
 note is SUPERSEDED: the recovery tracker plus G-EX-2 took that window to 84.9, and the

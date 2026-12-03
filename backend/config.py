@@ -536,8 +536,9 @@ LANE_CELL_PX = 10.0          # lane-map cell (the far corner's boxes are 15-30 p
 # THE EXIT IS WHERE THE CAR WENT (arm xe, Step 9.206, 2026-12-03; backend/services/exit_by_end.py): a fully
 # witnessed counted track whose last moving spot is driven >= 90% by the same entry's journeys to ANOTHER exit and
 # <= 5% to its counted one takes that exit. Built for cam2 16:00 SB right (through cars riding the W line).
-# Offline on all 12 sw1c windows: near-neutral (cells 1131 -> 1125 ok), cam2 slightly down. OFF; not shipped.
-EXIT_BY_END = _os2.environ.get("EXIT_BY_END", "0") in ("1", "true", "on")
+# Fleet vs sw1c 92.12 -> 92.13, letter PASS; cam2 SB right failing bins 11 -> 6. Default ON 2026-12-03 (operator
+# "Ship it" after arm xe and the 07:33 eye count, Step 9.206g).
+EXIT_BY_END = _os2.environ.get("EXIT_BY_END", "1") in ("1", "true", "on")
 MOTION_FIT_S = 2.0           # seconds of motion compared against the lanes
 MOTION_MIN_FIT = 0.5         # a lane must explain at least half of that motion...
 MOTION_MARGIN = 0.2          # ...and beat the next lane by this share
