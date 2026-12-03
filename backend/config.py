@@ -533,6 +533,11 @@ ON_SCREEN_ONLY = _os2.environ.get("ON_SCREEN_ONLY", "0") in ("1", "true", "on")
 MOUTH_FROM_MOTION = _os2.environ.get("MOUTH_FROM_MOTION", "1") in ("1", "true", "on")
 COUNT_ONCE = _os2.environ.get("COUNT_ONCE", "0") in ("1", "true", "on")
 LANE_CELL_PX = 10.0          # lane-map cell (the far corner's boxes are 15-30 px)
+# THE EXIT IS WHERE THE CAR WENT (arm xe, Step 9.206, 2026-12-03; backend/services/exit_by_end.py): a fully
+# witnessed counted track whose last moving spot is driven >= 90% by the same entry's journeys to ANOTHER exit and
+# <= 5% to its counted one takes that exit. Built for cam2 16:00 SB right (through cars riding the W line).
+# Offline on all 12 sw1c windows: near-neutral (cells 1131 -> 1125 ok), cam2 slightly down. OFF; not shipped.
+EXIT_BY_END = _os2.environ.get("EXIT_BY_END", "0") in ("1", "true", "on")
 MOTION_FIT_S = 2.0           # seconds of motion compared against the lanes
 MOTION_MIN_FIT = 0.5         # a lane must explain at least half of that motion...
 MOTION_MARGIN = 0.2          # ...and beat the next lane by this share

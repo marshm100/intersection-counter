@@ -547,3 +547,30 @@ BAD NEWS FIRST: EB right is still untouched at 0700 (+91 -> +90), and two window
   it. A dev yardstick defect; what to do with those four cells is the operator's call (no rule changed here).
 - OPERATOR RULING 2026-12-03: "No, keep them" - Miovision's cam2 EB-right 08:00-09:00 cells stay in the score as they are.
   The four cells are counted as failing; no exclusion, no reference edit. Work moves to the real excesses.
+
+## cam2 16:00 SB RIGHT READ ON VIDEO + ARM xe THE EXIT IS WHERE THE CAR WENT (2026-12-03, Step 9.206)
+BAD NEWS FIRST: the cause is found, the fix built (knob EXIT_BY_END, OFF) moves SB right the right way, but offline on
+all 12 windows it is near-neutral and cam2 itself does not improve. No 12-window pass-2 run made; not shipped.
+- Worst bin 16:30 SB right, ours 62 / Miovision 46. All 62 counted tracks drawn (scripts/research_cell_tracks.py,
+  research_cell_strips.py, research_burst_sheet.py; screenshots/cell_cam2_27to28_1630_*, cam2_sbr_burst_163700.png).
+  Not parked-car thefts (research_cell_tails.py: no counted track ends standing >= 10 s). What they are: ~9 "gate_full"
+  tracks drive the WHOLE far road to the far-left (end x 123-430) - SB THROUGH cars whose lane runs along the W (28)
+  gate line, so the journey machine takes 28 as their exit; ~7 more end mid-far-road (x 458-490) the same way.
+  One track (4801) is counted twice (second piece reversed, motion_lane).
+- Confirmed in the cells: every 16:00-window bin where SB right is over, SB thru is under by about the same:
+  16:30 +16 / -14, 17:00 +11 / -15, 17:15 +9 / -6, 17:45 +15 / -26. Window: SB right +71, SB thru -84.
+- Not the parked-queue theft story and not a yardstick step: these are through cars filed as right turns.
+- The October grazed-exit rule (EXIT_GRAZE_SKIP, eg1/eg2, OFF) misses them: they ride ~140 px along the 268 px line
+  before vanishing, under its 0.75-of-line bar. Measuring run eg2r (rule as-is, cam2 x3): see below.
+- ARM xe (backend/services/exit_by_end.py, after the mouth from motion): a fully witnessed counted track whose LAST
+  MOVING SPOT (3x3 lane cells) is driven >= 90% by the same entry's fully seen journeys to another exit and <= 5% to
+  its counted one (>= 20 journeys) takes that exit. 2 tests. Offline on the 12 sw1c DBs (scripts/research_xe_offline.py,
+  XF=1 XG=0 XSO=0.9 XSN=0.05 XMN=20): 235 changed; 5/95 window %: cam1 0700 +1.4, 1600 -0.3, cam2 0700 -1.0, 1100 -1.0,
+  1600 -0.2, cam4 1600 +1.9, cam5 0700 +1.9, cam5 1600 -1.0, rest 0; mean +0.14. cam2 16:00 SB right cells won
+  16:00 / 17:15 / 17:30; lost SB thru 16:00 (294 -> 296 vs 281). Looser shares (0.8/0.1/10): cam2 1600 +1.4 with five
+  SB-right cells won, but cam2 0700 -1.2 / 1100 -1.0, cam1 1600 -1.6. Every flip is 1-4 cars at a tolerance edge.
+- WHY it does not win cam2: at 07:00 and 11:00 cam2 SB thru is already a few cars OVER Miovision (07:00 141 vs 135,
+  11:00 126 vs 121), so moving through-cars out of SB right overshoots there; at 16:00 SB thru is under and it helps.
+  Either the rule also moves some real right turns at 07:00/11:00, or those hours' SB right excess has another cause.
+  Not read on video yet - that is the next read (07:00 / 11:00 SB-right tracks the rule moves, ~20 per window).
+- Unproven: whether every moved track is right (only the 16:30 bin was read by eye). EB right 11:00/16:00 not started.

@@ -1935,6 +1935,28 @@ def run_pass2(project_id: str, camera_id: int, *, variant: str,
         logger.info("two-pass cam%s %s: mouth from motion %s", camera_id,
                     variant, stats["mouth_from_motion"])
 
+    # THE EXIT IS WHERE THE CAR WENT (arm xe, Step 9.206, knob OFF): a fully
+    # witnessed track whose last moving spot is another exit's lane (same entry,
+    # the window's fully seen journeys) takes that exit. After the mouth from
+    # motion, before the rig fold.
+    if getattr(_cfg, "EXIT_BY_END", False):
+        from backend.services.exit_by_end import exit_by_end_pass
+        _gates_x, _skip_x = _pinned_gates(project_id, camera_id, rows)
+        if _gates_x is None:
+            stats["exit_by_end"] = {"skipped": _skip_x}
+        else:
+            _c_x = sqlite3.connect(out_db)
+            _c_x.row_factory = sqlite3.Row
+            _legs_x = [dict(r) for r in _c_x.execute(
+                "SELECT * FROM legs WHERE camera_id=?", (camera_id,))]
+            _c_x.close()
+            _xe = exit_by_end_pass(out_db, camera_id, rows, fps, _gates_x,
+                                   legs=_legs_x, graze=False)
+            _xe.pop("decisions", None)
+            stats["exit_by_end"] = _xe
+        logger.info("two-pass cam%s %s: exit by end %s", camera_id, variant,
+                    stats["exit_by_end"])
+
     # ONE COUNT PER RIG (arm rf1, default ON 2026-11-30): a towed trailer's
     # own track is folded into its tow. LAST, after the mouth from motion,
     # whose decided movements the lockstep test compares. A missing model or
