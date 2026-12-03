@@ -497,3 +497,20 @@ The follower hypothesis above is NOT supported: the rule barely touched the wind
   movement is cam2's (SB right 08:00 / 08:45 / 17:00 / 17:30 won, SB right 16:45 lost, EB left / SB thru 17:00 won).
 - What this means for the letter: the -0.27 is honest by the letter and is made of edge flips of 1-2 cars. It is not a
   ruin. The verdict stands (FAIL, not shipped) unless the operator rules otherwise; no argument is made here.
+
+## ARM qc1 THE QUEUE CUT (2026-12-03, Step 9.203; operator: "fix these problems and stop bouncing around")
+Built: backend/services/queue_cut.py (the 9.183/9.184 stationary-car census as a rule; the census script now imports
+it - one copy), knob QUEUE_CUT (default OFF), run in the linker before linking; signature keyed only when on. 5 tests.
+Stage 1, cam2 pass 2 only, production dumps, vs the same-day control sw1c (runs/v2_week1/qc1_cam2.sh):
+BAD NEWS FIRST: it does not fix EB right and it loses cam2. 0700 86.0 -> 86.0, 1100 89.1 -> 86.1 (-3.0), 1600 78.0 ->
+77.3; EB right net +91 / +47 / +101 -> +87 / +51 / +106. Evidence coverage fell (0.62 -> 0.60 on 0700). NOT shipped.
+- It fires: 0700 647 cuts (LEAVE 302, JOIN 374); pieces 9995 -> 10630; the linker re-joined ~225 of them.
+- The 8 audited thefts traced into the arm (scripts/research_trace_audit.py): 6 cut; EB-right counts from them 8 -> 6.
+  The 32 audited-correct tracks: 32 EB-right counts before and after (no harm there).
+- WHY it fails: a cut piece is a partial journey and the counter INFERS its missing end. 7084 (one fake 28->29) became
+  28->26 thru (motion_ray) + 27->29 thru (motion_lane): two counts. 9966 became 28->29 + 29->27. 3661's last 41 rows
+  still read 28->29 (both far-edge lines crossed - they lie along the path). Splitting a theft makes MORE events.
+- THE CAP, stated plainly: the operator's ebr1 audit judged 32/40 counted 0700 EB-right events CORRECT. 80% of 258 is
+  ~206 real EB-right counts against Miovision's 167. A perfect theft fix leaves 0700 EB right ~+39 (+23%) over. Theft is
+  about half of the excess at most; the other half is cars the operator saw turn right that Miovision does not have as
+  EB right. That is a yardstick question (what Miovision counts at this corner), not a tracker one.

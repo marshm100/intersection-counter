@@ -232,11 +232,17 @@ def split_reversals(rows: np.ndarray, fps: float, c) -> tuple[np.ndarray, int]:
     return rows, cuts
 
 
-def link_rows(rows: np.ndarray, fps: float, gates, frame_size=None):
-    """Link a dump's pieces. Returns (rows', families {root: [members]}, stats)."""
+def link_rows(rows: np.ndarray, fps: float, gates, frame_size=None, anchors=None):
+    """Link a dump's pieces. Returns (rows', families {root: [members]}, stats).
+    anchors: the window's stationary anchors (queue_cut.anchors_for) - with config.QUEUE_CUT
+    on, each track is first cut where it leaves or joins a still-standing car."""
     c = _cfg()
     rows = np.asarray(rows, dtype=np.float64)
     theft_cuts = 0
+    q_stats = {}
+    if getattr(c, "QUEUE_CUT", False) and anchors is not None:
+        from backend.services.queue_cut import cut_queue_thefts
+        rows, q_stats = cut_queue_thefts(rows, fps, anchors)
     if getattr(c, "THEFT_SPLIT", False):
         rows, theft_cuts = split_reversals(rows, fps, c)
     order = np.lexsort((rows[:, 1], rows[:, 0]))
@@ -255,6 +261,7 @@ def link_rows(rows: np.ndarray, fps: float, gates, frame_size=None):
     grace = c.fps_frames(c.TRACK_FINALIZE_GAP_FRAMES, fps)
     stats = defaultdict(int)
     stats["theft_cuts"] = theft_cuts
+    stats.update(q_stats)
     bridges = []
     levels = [("move", c.LINKER_MOVE_GAP_MIN_S, c.LINKER_LEVEL1_GAP_S, True),
               ("move", c.LINKER_MOVE_GAP_MIN_S, c.LINKER_MOVE_GAP_MAX_S, True)]
@@ -405,7 +412,14 @@ def ensure_linked_dump(project_id: str, camera_id: int, variant: str,
     gates, skip = _pinned_gates(project_id, camera_id, np.asarray(base_rows))
     if skip is not None:
         raise RuntimeError(f"cam{camera_id}: {skip}")
-    out_rows, fams, stats = link_rows(np.asarray(base_rows), fps, gates, frame_size)
+    anchors = None
+    if getattr(_cfg(), "QUEUE_CUT", False):
+        from backend.services.queue_cut import anchors_for
+        bt = Path(base_tdir)
+        det_pq = bt.with_name(bt.name[:-len(".tracks")] + ".parquet")
+        fr = np.asarray(base_rows)[:, 1]
+        anchors = anchors_for(det_pq, int(fr.min()), int(fr.max()), fps)
+    out_rows, fams, stats = link_rows(np.asarray(base_rows), fps, gates, frame_size, anchors=anchors)
     dst.mkdir(parents=True, exist_ok=True)
     np.save(dst / "rows.npy", np.ascontiguousarray(out_rows, dtype=np.float32))
     (dst / "count.txt").write_text(str(len(out_rows)))
@@ -430,6 +444,8 @@ def linker_signature() -> dict:
         "STITCH_STAT_SPEED_PXS", "CHAIN_DIR_TOL_DEG", "CHAIN_BEARING_END_S",
         "THEFT_SPLIT", "THEFT_SAMPLE_S", "THEFT_MOVE_WPS", "THEFT_RUN_S",
         "THEFT_RUN_BOXES", "THEFT_REVERSE_DEG", "THEFT_TURN_SIZE_FRAC")}
+    if getattr(c, "QUEUE_CUT", False):   # keyed only when on, so the default's dumps keep their hash
+        sig["QUEUE_CUT"] = True
     if c.LINKER_SCALE_GATE:   # keyed only when on, so the default's lk<sig> dumps keep their hash
         sig["LINKER_SCALE_GATE"] = True
     return sig

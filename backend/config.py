@@ -571,6 +571,11 @@ LINKER_MOVE_GAP_MAX_S = 3.0      # moving breaks up to 3 s (the occlusion scale)
 # worse, FM 51 identical, fleet +0.14; cam1's camera mean -2.10 missed the
 # letter's -1.0 clause, shipped by ruling as gx2 was).
 THEFT_SPLIT = _os2.environ.get("THEFT_SPLIT", "1") in ("1", "true", "on")
+# THE QUEUE CUT (arm qc1, 2026-12-03; backend/services/queue_cut.py; default OFF): before linking, cut each
+# track where it walks off a car that is still standing there, or arrives on a car already standing (the
+# stationary-car yardstick of Step 9.183, from the detections alone). cam2's EB-right extras are this queue
+# theft (ebr1 audit: 8/40). No new constant: the census's own, validated 7/8 thefts at 1/32 correct.
+QUEUE_CUT = _os2.environ.get("QUEUE_CUT", "0") in ("1", "true", "on")
 THEFT_SAMPLE_S = 0.5
 THEFT_MOVE_WPS = 1.0          # moving = at least 1 box width per second
 THEFT_RUN_S = 1.0             # each run lasts at least 1 s ...
