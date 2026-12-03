@@ -608,3 +608,18 @@ window -1.0 vs -3.0), by a hair on the first. Matches the offline check window f
   neighbours, not one car twice. 14/195 SB-thru tracks at 07:30 start mid-road (inferred entry); <= 7 of them doubles.
 - Unproven: where the 07:00 / 11:00 SB surplus comes from (our extra cars vs Miovision missing some). Next: count one busy
   minute (07:33) by eye with ids drawn, every SB car entering, against our SB counts and Miovision's minute.
+
+## ONE MINUTE COUNTED BY EYE (2026-12-03, Step 9.206f; operator: "Count the minute") - cam2 07:33 SB
+- Ours 49 SB (thru 41, right 7, left 1), Miovision 42 (thru 34, right 7, left 1): right and left match, thru +7. All 49
+  in one green phase (07:32:58-07:33:39 on our clock). Drawn every 10 frames at the SB entry with ids
+  (screenshots/cam2_sb_0733_part0..2.png, scripts/research_burst_sheet.py).
+- By eye: each counted id rides its own car, with ONE exception - 3195 and 3196 both sit on one silver pickup (two
+  through counts). The semi (3235) and the work trucks with trailers (cable reel, forklift flatbed) are one count each.
+  A motorcycle is not counted. So ~48 distinct SB cars counted vs Miovision 42: the eye count sides with ours, minus 1.
+  Caveat: 640x480 at saturation, three lanes deep - an eye count at this resolution can miss a pair; not proof.
+- The red-minute pattern (07:00: red minutes +57, green +38) is a CLOCK OFFSET, not phantoms: 66 of 88 red-minute SB
+  counts fall at :50-:59, i.e. our green starts 2-5 s before Miovision's minute. It moves cars between adjacent minutes,
+  adds none (16:00 shows it cleanly: green -40, red +38). The 07:00 SB surplus (+94) is green-phase counting.
+- READING: at 07:00 the extra SB cars are mostly real by eye (1 double in 49); Miovision counts fewer SB through cars
+  in saturated greens than we see. That is the xe "cost" at 07:00/11:00. It strengthens the case that xe is right and
+  the 07:00/11:00 SB-thru cells are a yardstick limit - but one minute is one minute, not a window.
