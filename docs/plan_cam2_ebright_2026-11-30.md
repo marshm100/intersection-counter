@@ -437,3 +437,35 @@ replay agrees with the dump on 9230's rows 28/28, 1283's 23/31; trace in runs/v2
 - Unproven: that the other SB-right extras are this event (2 witnesses traced). 9176/1271 being briefly lost is the
   standing-car detection flicker of the far road; how often an owner is in s25's candidate list at the moment its box
   is taken is the census this needs.
+
+## ARM of1 DECLARED 2026-12-02 (BEFORE re-tracking; operator: "dont price it just fix it"): OWNER FIRST in s25
+Requirement: cam2 SB right (9/24 failing bins after sw1, +107), operator "fix it"; mechanism 9.199 (9230).
+Rule (knob TRACKER_OWNER_FIRST, default OFF): in s25, after the existing guards, a candidate pair (finite cost under the
+reach) whose box overlaps one of the track's OBSERVED boxes from its last lost-patience window before it was last seen
+(IoU >= 0.5, the census anchor) is an OWNER pair. Owner pairs are assigned first, highest overlap first, one-to-one;
+the rest of the pairs then go by the existing nearest-centre greedy. No new constant (0.5 IoU, the 0.5 s patience).
+Counted in the dump meta (owner_first_changed: s25 boxes that went to a different track than the greedy alone picked).
+Reach, stated up front: the 9230 kind (the box's owner is lost <= 0.5 s). NOT 1283: its far car's owner 1271 was last
+seen 17 frames (0.68 s at 25 fps) before the hop, past the patience, so it is not an s25 candidate.
+Delete: if of1 ships, sw1 (TRACKER_SWAP_BACK, +0.09) goes to a removal trial - an owner that keeps its box leaves
+fewer trades to undo.
+Tests: off = the drifted lost id takes the standing car's box; on = the standing car's briefly lost id keeps it and the
+drifted id does not; a scene with no contested box is tracked identically on and off; the recipe records it.
+BARS: cam2 SB right failing bins fall (9.199's target) with no cam2 cell worse by more than one failing bin; then the
+fleet on the G-DEF-1 letter + 5/95 per window + journey labels, all against a same-day control. Ship only on the
+operator's go.
+
+## ARM of1 STAGE 1 (cam2 only, 2026-12-02; runs/v2_week1/of1_cam2.sh, ALL 20:35:20, no Traceback/FAILED)
+BAD NEWS FIRST: cam2 1100 fell 89.1 -> 87.3 (-1.8) against the same-day control sw1c; EB right gained a failing bin on
+0700 and 1100; NB thru 1100, WB left 1600, NB uturn 1600 each gained one. Not explained yet.
+- Bar 1 (SB right failing bins fall): sw1c 2 / 2 / 7 = 11 of 24 -> of1 0 / 2 / 6 = 8 (sw1 reached 9). 1600 SB right net
+  +71 -> +44 of 341 (sw1 +63); 0700 SB right now passes. PASS.
+- Bar 2 (no cam2 cell worse by more than one failing bin): worst +1 (EB right 0700 4->5, 1100 3->4; NB thru 1100 1->2;
+  WB left / NB uturn 1600 0->1). PASS. Cells passing 86/90/85 -> 87/89/87.
+- Window scores vs sw1c: 0700 86.0 -> 87.0, 1100 89.1 -> 87.3, 1600 78.0 -> 80.6; cam2 mean 84.37 -> 84.97 (+0.60;
+  sw1 was +0.83 on the same three).
+- Tracking evidence vs sw1 (not the default): queue-theft tracks 453/458/1003 -> 444/466/962; A-ENDS thefts
+  208/129/241 -> 223/141/250. Mixed: fewer queue thefts on 0700/1600, more A-ENDS everywhere.
+- Unproven: that witness 9230 is now held by 9176 (not re-read); the 1100 drop's cause.
+NEXT (stage 2, per the declaration): all 12 windows, fleet on the G-DEF-1 letter + 5/95 per window + journey labels vs a
+same-day control. Ship only on the operator's go.

@@ -111,6 +111,42 @@ def _recovery_cost(track_tlbr: np.ndarray, det_tlbr: np.ndarray,
     return cost.astype(np.float32)
 
 
+def _owner_first_pairs(tracks: list, det_tlbr: np.ndarray, cost: np.ndarray, reach: float,
+                       patience: int, owner_iou: float = 0.5) -> list[tuple[int, int]]:
+    """Arm of1 (config.TRACKER_OWNER_FIRST). OWNER pairs - a pair the cost admits (finite, under the
+    reach) whose box overlaps one of the track's OBSERVED boxes from the `patience` frames before it was
+    last seen at IoU >= owner_iou - are paired first, highest overlap first, one-to-one; the rest then go
+    by _greedy_pairs. A standing car's briefly lost id keeps its car against another id whose prediction
+    drifted onto it (Step 9.199, cam2 9230)."""
+    T, D = cost.shape
+    own = np.zeros((T, D), dtype=np.float32)
+    for ti, t in enumerate(tracks):
+        obs = getattr(t, "obs_boxes", None) or []
+        if not obs:
+            continue
+        last = obs[-1][0]
+        boxes = np.asarray([o[1:5] for o in obs if o[0] >= last - patience], dtype=np.float32)
+        own[ti] = (1.0 - _m.iou_distance(boxes, det_tlbr)).max(axis=0)
+    ok = (own >= owner_iou) & np.isfinite(cost) & (cost < reach)
+    pairs: list[tuple[int, int]] = []
+    used_t: set[int] = set()
+    used_d: set[int] = set()
+    for flat in np.argsort(-np.where(ok, own, -1.0), axis=None, kind="stable"):
+        ti, di = divmod(int(flat), D)
+        if not ok[ti, di]:
+            break
+        if ti in used_t or di in used_d:
+            continue
+        used_t.add(ti); used_d.add(di)
+        pairs.append((ti, di))
+    rest = cost.copy()
+    for ti in used_t:
+        rest[ti, :] = np.inf
+    for di in used_d:
+        rest[:, di] = np.inf
+    return pairs + _greedy_pairs(rest, reach)
+
+
 def _greedy_pairs(cost: np.ndarray, reach: float) -> list[tuple[int, int]]:
     """Nearest pair first, one-to-one, stop at the first cost >= reach.
     Stable ascending sort, so ties resolve in row order (rows are ordered
@@ -413,7 +449,7 @@ class _RecoveringByteTrack(sv.ByteTrack):
                  appearance_veto: bool = False, appearance_thresh: float = 0.482,
                  appearance_near_w: float = 2.0, appearance_mem_s: float = 0.5,
                  standing_birth: bool = False, standing_birth_s: float = 2.0,
-                 swap_back: bool = False,
+                 swap_back: bool = False, owner_first: bool = False,
                  **kwargs):
         super().__init__(*args, **kwargs)
         self.stack_iou = float(stack_iou)
@@ -455,6 +491,10 @@ class _RecoveringByteTrack(sv.ByteTrack):
         self.swap_back = bool(swap_back)
         self.n_swaps_back = 0
         self.swap_log = None          # diagnostics: (abs frame, id now on A's old car, id now on B's)
+        # OWNER FIRST (config.TRACKER_OWNER_FIRST, arm of1, 2026-12-02): in s25 a box goes first to the
+        # candidate whose own recent observed box it overlaps (IoU >= 0.5)
+        self.owner_first = bool(owner_first)
+        self.n_owner_first_changed = 0
         self.backfill = [] if collect_backfill else None
         # THE SAME-CAR CHECK (config.TRACKER_APPEARANCE_VETO, arm av1, 2026-10-10;
         # docs/plan_basis_2026-09-11.md "STAGE 2"): each track remembers what its car
@@ -878,6 +918,11 @@ class _RecoveringByteTrack(sv.ByteTrack):
                         cost[refused] = np.inf
                 used_d: set[int] = set()
                 gp = _greedy_pairs(cost, self.recovery_reach)
+                if getattr(self, "owner_first", False) and len(gp):
+                    op = _owner_first_pairs(cand_tracks, d_tlbr, cost, self.recovery_reach,
+                                            self.lost_patience_frames)
+                    self.n_owner_first_changed += len(set(gp) - set(op))
+                    gp = op
                 dlog = getattr(self, "decision_log", None)
                 if dlog is not None and len(gp):
                     dlog.extend(_decision_recs(self, "s25", cand_tracks, cand_dets,
@@ -1390,6 +1435,7 @@ class ByteTrackBackend:
             "standing_birth": bool(getattr(_cfg, "TRACKER_STANDING_BIRTH", False)),
             "standing_birth_s": float(getattr(_cfg, "TRACKER_STANDING_BIRTH_S", 2.0)),
             "swap_back": bool(getattr(_cfg, "TRACKER_SWAP_BACK", False)),
+            "owner_first": bool(getattr(_cfg, "TRACKER_OWNER_FIRST", False)),
         }
         self._init_kwargs = {
             "track_thresh": track_activation_threshold,

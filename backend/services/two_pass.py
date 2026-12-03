@@ -529,6 +529,8 @@ def _cfg_recovery_geom():
         geom["standing_birth_s"] = float(c.TRACKER_STANDING_BIRTH_S)
     if getattr(c, "TRACKER_SWAP_BACK", False):
         geom["swap_back"] = True
+    if getattr(c, "TRACKER_OWNER_FIRST", False):
+        geom["owner_first"] = True
     if getattr(c, "TRACKER_APPEARANCE_VETO", False):
         geom["appearance"] = {"thresh": float(c.TRACKER_APPEARANCE_THRESH),
                               "near_w": float(c.TRACKER_APPEARANCE_NEAR_W),
@@ -1238,6 +1240,8 @@ def run_pass1(project_id: str, camera_id: int, *, variant: str,
         meta["standing_births"] = int(_bt.n_standing_births)
     if getattr(_bt, "swap_back", False):
         meta["swaps_back"] = int(_bt.n_swaps_back)
+    if getattr(_bt, "owner_first", False):
+        meta["owner_first_changed"] = int(_bt.n_owner_first_changed)
     if getattr(_bt, "appearance_veto", False):
         meta["appearance_checked"] = int(_bt.n_appearance_checked)
         meta["appearance_refused"] = int(_bt.n_appearance_refused)

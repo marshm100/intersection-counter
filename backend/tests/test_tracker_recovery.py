@@ -985,3 +985,53 @@ def test_swap_back_off_changes_nothing_and_on_is_recorded(recovery_on, monkeypat
     assert run(be, scene, 30) == off
     assert be.byte_track.n_swaps_back == 0
     assert tp._cfg_recovery_geom()["swap_back"] is True
+
+
+# ---- OWNER FIRST (arm of1, 2026-12-02) -------------------------------------------------------
+def test_owner_first_off_the_drifted_id_takes_the_standing_cars_box():
+    """Step 9.199 (cam2 9230): a standing car at x=240, its id 2 lost one frame; id 1's prediction
+    drifted onto the car and is nearer by centre (0.116 vs 0.173). The greedy alone gives it id 1."""
+    drift = _fake(1, 1, {16: 180, 17: 190, 18: 200}, 18)
+    owner = _fake(2, 1, {15: 240, 16: 240, 17: 240, 18: 240}, 18)
+    cost = np.array([[0.116], [0.173]], dtype=np.float32)
+    assert T._greedy_pairs(cost, 1.0) == [(0, 0)]
+
+
+def test_owner_first_on_the_standing_cars_lost_id_keeps_its_box():
+    """On: the box overlaps the owner's own observed box -> it goes to the owner, not the drifter."""
+    drift = _fake(1, 1, {16: 180, 17: 190, 18: 200}, 18)
+    owner = _fake(2, 1, {15: 240, 16: 240, 17: 240, 18: 240}, 18)
+    dets = np.asarray([_box(241)], dtype=np.float32)
+    cost = np.array([[0.116], [0.173]], dtype=np.float32)
+    assert T._owner_first_pairs([drift, owner], dets, cost, 1.0, 5) == [(1, 0)]
+    # the drifter still gets a second, uncontested box by the greedy
+    dets2 = np.asarray([_box(241), _box(205)], dtype=np.float32)
+    cost2 = np.array([[0.116, 0.05], [0.173, 0.9]], dtype=np.float32)
+    assert sorted(T._owner_first_pairs([drift, owner], dets2, cost2, 1.0, 5)) == [(0, 1), (1, 0)]
+
+
+def test_owner_first_needs_the_owners_box_within_the_patience_and_under_the_reach():
+    """An owner box older than the patience window, or a pair the cost refuses, is no owner pair."""
+    drift = _fake(1, 1, {16: 180, 17: 190, 18: 200}, 18)
+    old = _fake(2, 1, {5: 240, 18: 320}, 18)             # was on 240 at frame 5, 13 frames back
+    dets = np.asarray([_box(241)], dtype=np.float32)
+    cost = np.array([[0.116], [0.173]], dtype=np.float32)
+    assert T._owner_first_pairs([drift, old], dets, cost, 1.0, 5) == [(0, 0)]
+    owner = _fake(2, 1, {16: 240, 17: 240, 18: 240}, 18)
+    refused = np.array([[0.116], [np.inf]], dtype=np.float32)
+    assert T._owner_first_pairs([drift, owner], dets, refused, 1.0, 5) == [(0, 0)]
+
+
+def test_owner_first_off_changes_nothing_and_on_is_recorded(recovery_on, monkeypatch):
+    """Off is the default; on, a scene with no contested box is tracked identically; the recipe records it."""
+    assert cfg.TRACKER_OWNER_FIRST is False
+    scene = {f: [det(100.0 + 8 * f, 240.0), det(100.0 + 8 * f, 300.0)] for f in range(1, 31)}
+    for f in (12, 13):                                   # a gap: recovery runs
+        scene[f] = [scene[f][0]]
+    off = run(backend(), scene, 30)
+    monkeypatch.setattr(cfg, "TRACKER_OWNER_FIRST", True)
+    monkeypatch.setattr(BaseTrack, "_count", 0)
+    be = backend()
+    assert run(be, scene, 30) == off
+    assert be.byte_track.owner_first is True
+    assert tp._cfg_recovery_geom()["owner_first"] is True
