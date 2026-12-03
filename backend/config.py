@@ -539,6 +539,11 @@ LANE_CELL_PX = 10.0          # lane-map cell (the far corner's boxes are 15-30 p
 # Fleet vs sw1c 92.12 -> 92.13, letter PASS; cam2 SB right failing bins 11 -> 6. Default ON 2026-12-03 (operator
 # "Ship it" after arm xe and the 07:33 eye count, Step 9.206g).
 EXIT_BY_END = _os2.environ.get("EXIT_BY_END", "1") in ("1", "true", "on")
+# THE ENTRY IS WHERE THE CAR STARTED MOVING (arm es, Step 9.207, 2026-12-03; backend/services/entry_by_start.py): a
+# counted track that LEFT a car still standing (the queue census's LEAVE) is two cars; its entry is re-decided from the
+# part after the leave - the backward ray of its motion, kept only where that movement's lane fits. Built for cam2
+# EB right in EB-red minutes (SB through cars passing the EB queue took a queued car's id). Default OFF pending an arm.
+ENTRY_BY_START = _os2.environ.get("ENTRY_BY_START", "0") in ("1", "true", "on")
 MOTION_FIT_S = 2.0           # seconds of motion compared against the lanes
 MOTION_MIN_FIT = 0.5         # a lane must explain at least half of that motion...
 MOTION_MARGIN = 0.2          # ...and beat the next lane by this share

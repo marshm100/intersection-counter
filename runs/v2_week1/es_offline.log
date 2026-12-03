@@ -1,0 +1,45 @@
+cam1 study_0700: left 17 changed 1  cells ok 59/64 -> 59/64  (92.2 -> 92.2)
+     moves: {'22->23 to 24->23': 1}
+cam1 study_1600: left 11 changed 1  cells ok 68/72 -> 68/72  (94.4 -> 94.4)
+     moves: {'22->23 to 24->23': 1}
+cam2 study_0700: left 201 changed 24  cells ok 85/100 -> 83/100  (85.0 -> 83.0)
+     moves: {'28->29 to 27->29': 17, '29->28 to 26->28': 4, '27->29 to 28->29': 2, '27->28 to 26->28': 1}
+     LOST WB thru 07:45 ref 35 39 -> 41
+     LOST SB thru 08:00 ref 179 186 -> 189
+cam2 study_1100: left 206 changed 16  cells ok 89/101 -> 90/101  (88.1 -> 89.1)
+     moves: {'28->29 to 27->29': 11, '29->28 to 26->28': 4, '27->29 to 28->29': 1}
+     WON  EB right 12:00 ref 41 47 -> 46
+cam2 study_1600: left 394 changed 67  cells ok 84/108 -> 83/107  (77.8 -> 77.6)
+     moves: {'28->29 to 27->29': 51, '28->26 to 27->26': 8, '27->29 to 28->29': 2, '26->29 to 27->29': 2, '29->28 to 27->28': 1, '29->29 to 27->29': 1, '28->27 to 29->27': 1, '27->28 to 29->28': 1}
+     LOST SB right 16:00 ref 40 45 -> 46
+     LOST EB right 16:15 ref 98 97 -> 92
+     WON  SB thru 17:00 ref 250 236 -> 248
+     LOST EB right 17:30 ref 92 91 -> 86
+     WON  EB right 17:45 ref 89 96 -> 92
+     WON  SB thru 17:45 ref 341 323 -> 328
+cam3 study_0600: left 182 changed 83  cells ok 303/324 -> 298/326  (93.5 -> 91.4)
+     moves: {'31->30 to 32->30': 83}
+     LOST EB left 11:00 ref 2 1 -> 8
+     LOST EB left 11:30 ref 3 3 -> 10
+     LOST NB thru 11:30 ref 181 175 -> 168
+     LOST EB left 11:45 ref 4 5 -> 13
+     LOST EB left 12:00 ref 3 3 -> 13
+     LOST EB left 12:15 ref 3 3 -> 12
+     LOST EB left 12:30 ref 3 5 -> 10
+     WON  NB thru 14:15 ref 220 232 -> 228
+     WON  NB thru 14:30 ref 230 244 -> 240
+     LOST EB left 14:45 ref 7 7 -> 15
+     LOST EB left 16:30 ref 3 7 -> 11
+cam4 study_0700: left 2 changed 0  cells ok 39/45 -> 39/45  (86.7 -> 86.7)
+     moves: {}
+cam4 study_1100: left 0 changed 0  cells ok 44/46 -> 44/46  (95.7 -> 95.7)
+     moves: {}
+cam4 study_1600: left 15 changed 0  cells ok 53/53 -> 53/53  (100.0 -> 100.0)
+     moves: {}
+cam5 study_0700: left 37 changed 6  cells ok 99/103 -> 99/103  (96.1 -> 96.1)
+     moves: {'39->37 to 38->37': 6}
+cam5 study_1100: left 26 changed 1  cells ok 101/103 -> 101/103  (98.1 -> 98.1)
+     moves: {'39->37 to 38->37': 1}
+cam5 study_1600: left 57 changed 6  cells ok 99/101 -> 99/101  (98.0 -> 98.0)
+     moves: {'39->37 to 38->37': 6}
+TOTAL changed 205 cells ok 1123 -> 1116

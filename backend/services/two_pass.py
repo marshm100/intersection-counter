@@ -1601,7 +1601,8 @@ def run_pass2(project_id: str, camera_id: int, *, variant: str,
         total_frames=video["total_frames"],
         persisted_hash=video["content_hash"],
         persisted_method=video["content_hash_method"])
-    tdir = tracks_dir(parquet_path(project_id, camera_id, chash, variant))
+    _det_pq = parquet_path(project_id, camera_id, chash, variant)   # the window's detections (stationary anchors)
+    tdir = tracks_dir(_det_pq)
     if not (tdir / "count.txt").exists():
         raise FileNotFoundError(
             f"pass-1 dump missing/incomplete at {tdir} — run pass 1 first")
@@ -1956,6 +1957,30 @@ def run_pass2(project_id: str, camera_id: int, *, variant: str,
             stats["exit_by_end"] = _xe
         logger.info("two-pass cam%s %s: exit by end %s", camera_id, variant,
                     stats["exit_by_end"])
+
+    # THE ENTRY IS WHERE THE CAR STARTED MOVING (arm es, Step 9.207, knob OFF): a
+    # counted track that left a car still standing is two cars; its entry is
+    # re-decided from the part after the leave (backward ray + lane fit).
+    if getattr(_cfg, "ENTRY_BY_START", False):
+        from backend.services.entry_by_start import entry_by_start_pass
+        from backend.services.queue_cut import anchors_for
+        _gates_e, _skip_e = _pinned_gates(project_id, camera_id, rows)
+        if _gates_e is None:
+            stats["entry_by_start"] = {"skipped": _skip_e}
+        else:
+            _c_e = sqlite3.connect(out_db)
+            _c_e.row_factory = sqlite3.Row
+            _legs_e = [dict(r) for r in _c_e.execute(
+                "SELECT * FROM legs WHERE camera_id=?", (camera_id,))]
+            _c_e.close()
+            _fr_e = np.asarray(rows)[:, 1]
+            _anc_e = anchors_for(_det_pq, int(_fr_e.min()), int(_fr_e.max()), fps)
+            _es = entry_by_start_pass(out_db, camera_id, rows, fps, _gates_e,
+                                      _anc_e, legs=_legs_e)
+            _es.pop("decisions", None)
+            stats["entry_by_start"] = _es
+        logger.info("two-pass cam%s %s: entry by start %s", camera_id, variant,
+                    stats["entry_by_start"])
 
     # ONE COUNT PER RIG (arm rf1, default ON 2026-11-30): a towed trailer's
     # own track is folded into its tow. LAST, after the mouth from motion,

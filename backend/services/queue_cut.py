@@ -98,9 +98,11 @@ def build_anchors(fr: np.ndarray, bx: np.ndarray, cf: np.ndarray, fps: float) ->
 
 def anchors_for(parquet: Path, f0: int, f1: int, fps: float) -> list[dict]:
     """build_anchors over [f0, f1] of a detection parquet, cached beside it (anchors do not
-    depend on the tracker)."""
+    depend on the tracker). The cache is keyed by fps too: the anchor constants are in
+    seconds, so the same frames make different anchors at 10 and 25 fps (2026-12-03: a
+    25-fps build of the 10-fps cams was silently reused)."""
     import pyarrow.parquet as pq
-    cache = parquet.with_name(f"{parquet.stem}.qanchors_{f0}_{f1}.npz")
+    cache = parquet.with_name(f"{parquet.stem}.qanchors_{f0}_{f1}_{fps:g}fps.npz")
     if cache.exists():
         z = np.load(cache)
         if len(z["n"]) == 0:

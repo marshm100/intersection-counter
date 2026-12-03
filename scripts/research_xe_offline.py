@@ -24,7 +24,8 @@ for cam, w in WINDOWS:
         elif os.path.exists(tmp + s): os.remove(tmp + s)
     rows = np.load(glob.glob(f"data/projects/97a7849a/detections/{cam}/*/lka2190b_{w}.tracks/rows.npy")[0])
     g, _ = _pinned_gates("97a7849a", cam, rows)
-    r = exit_by_end_pass(tmp, cam, rows, 25.0, g, apply=True, full_only=os.environ.get("XF","1")=="1", graze=os.environ.get("XG","1")=="1")
+    import sqlite3; fps = sqlite3.connect('data/projects/97a7849a/project.db').execute('SELECT fps FROM videos WHERE camera_id=? ORDER BY sort_order', (cam,)).fetchone()[0]  # cams 1/3/4/5 are 10 fps (fixed 2026-12-03)
+    r = exit_by_end_pass(tmp, cam, rows, fps, g, apply=True, full_only=os.environ.get("XF","1")=="1", graze=os.environ.get("XG","1")=="1")
     a = {(x["cell"], x["bin"]): x for x in score_cells(per_min_from_events(events_from_db(tmp, cam, site), ld), mio, mm)}
     okc = sum(x["ok"] for x in c.values()); oka = sum(x["ok"] for x in a.values())
     flips = [(k, c[k], a[k]) for k in c if k in a and c[k]["ok"] != a[k]["ok"]]

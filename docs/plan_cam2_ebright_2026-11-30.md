@@ -627,3 +627,61 @@ window -1.0 vs -3.0), by a hair on the first. Matches the offline check window f
 ## SHIPPED (2026-12-03, Step 9.206g): operator "Ship it" - EXIT_BY_END default ON. The new default's fleet is 92.13 on
 the 12 windows (runs/v2_week1/fleet_xe.log, xe_* DBs). Open: the cam2 07:00/11:00 SB surplus (+4-5% vs Miovision; one
 minute by eye sides with ours) and cam2 EB right 11:00/16:00 (not started).
+
+## cam2 EB RIGHT 11:00 / 16:00 READ ON VIDEO (2026-12-03, Step 9.207; xe DBs = the shipped default)
+BAD NEWS FIRST: no matching deficit next door - EB thru and EB left are on target or over in every bin, and the whole EB
+approach is over (07:00 +78/517 +15%, 11:00 +69/853 +8%, 16:00 +118/1650 +7%). These are cars filed under EB that
+belong to another entry, not EB cars given the wrong exit. (scripts/research_entry_bins.py STEM CAM WINDOW: every
+movement per bin + approach totals.) WB is over too, +10% in all three windows - not looked at yet.
+- Per minute, the signal runs a 2-minute cycle. Split by EB phase (EB-green = Miovision has EB thru or left that minute):
+  16:00 EB right RED minutes 198 vs 137 (+61, +45%), GREEN 597 vs 562 (+35, +6%); 11:00 red +24 of 63, green +21 of 288.
+  07:00-08:00 red minutes match exactly (56 / 56); 08:00-09:00 red 60 vs 4 (the Miovision hour already ruled on).
+  The red-minute extras fall evenly over the minute (16:00 35/30/28/37/35/33 per 10 s): not a clock offset.
+- Worst red burst read on video, 17:09 (ours 6, Miovision 1; screenshots/cam2_ebr_red_1709_a/b.png, _ride.png):
+  ids 8827 and 8838 sit 4-8 s on cars STANDING in the EB red queue behind the W line (x ~455-490, boxes ~17 px), then
+  within ~1 s the box doubles (17 -> 44 px) and runs left at ~5 px/frame on a DIFFERENT car: a dark SUV / dark pickup
+  driving SB THROUGH (27 -> 29), each trailing an SB car that is counted on its own id (8851, 8855). Each passing car is
+  counted once, but with the standing car's entry W: an SB through car filed EB right. The standing cars stay in the
+  queue and later leave under new ids (8825, 8840, 8860 ...). Matches 16:00 SB thru -61.
+- Simultaneous twins are NOT it: 171 of 198 red-minute EB-right tracks have no counted track on the same car.
+- Physical tests tried as the trigger (scratch): "stood still >= 1 s then moved >= 1.5 standing widths in 1 s" hits
+  ~1/5 of red-minute EB right but ALSO ~200 real EB-left starts at the W stop line and ~150 NB thru; neither the share of
+  the first 0.4 s nor the box-size ratio separates them (EB-left starts: early share 0.25, size x1.45; thefts bimodal).
+  A backward ray from the moving part gives 27 for 67 of the jumped EB-right tracks - the right entry - but would also
+  move 116 real EB lefts to NB thru. The motion jump alone is not proof of two cars.
+
+## ARM es THE ENTRY IS WHERE THE CAR STARTED MOVING (2026-12-03, Step 9.207; knob ENTRY_BY_START, default OFF)
+Built: backend/services/entry_by_start.py, run in pass 2 after the exit-by-end rule; 2 tests (test_entry_by_start.py).
+A counted track is two cars when BOTH: (1) it LEFT a car that goes on standing and being detected (the queue census's
+LEAVE, queue_cut.py, its constants unchanged - a real car that starts takes its standing detections with it), and
+(2) it was at driving speed at once (>= 1.5 standing box widths in the first second; no car does that from rest). Then
+the entry is re-decided from the part after the leave: kept if that part itself crosses the counted entry line inward
+head-on (not riding along it - the graze angle); else the backward ray of its first 2 s of motion (ray_leg, skipping
+grazed lines), taken only where that movement's lane fits the motion (>= MOTION_MIN_FIT). One new constant (1.5).
+- What was tried and dropped on the way (offline, 12 windows from the xe DBs, scripts/research_es_offline.py):
+  LEAVE alone: cells 1123 -> 1116 - cam3 moved 83 NB thru to EB left (EB left ref ~3/bin, ours to 10-13): far NB ids
+  are born on a fixed standing thing at (389,140) beyond the NB line and then drive in through it. Adding the speed
+  test: 1120 (cam3 still 78). Adding a lane margin (new lane must beat the counted one by MOTION_MARGIN): kills cam2 too
+  (4 moves) - on the far road the two lanes are one lane. Adding "the moving part crosses its own entry head-on":
+  cam3 78 -> 1 move. Final offline: 29 tracks changed fleet-wide, cells 1123 -> 1125; cam2 1600 77.8 -> 80.6 (won SB thru
+  17:00 / 17:45, EB right 17:45; 16 EB right -> SB thru), cam2 0700 85.0 -> 84.0 (lost SB thru 08:00 186 -> 189 vs 179:
+  the SB surplus the 07:33 eye count sides with ours on), everything else unchanged. runs/v2_week1/es_offline_final.log.
+- Read on video (screenshots/cam2_es_move_490/7210/9616.png): all three correct - the id leaves a car that stays in the
+  queue and goes on with a car already driving past (490, 7210: SB through cars on the far lane; 9616: a pickup from the
+  S leg, EB left -> NB thru).
+- REACH, plainly: 16 of the +96 EB-right excess at 16:00. Most stolen ids sit on queued far cars that never form a
+  standing anchor (8838 at 17:09 is one; the 9.182 finding: slow far cars make no chain). The rest of the excess is not
+  touched by this rule.
+- FLEET RUN es (runs/v2_week1/es_deliver.sh, fleet_es.log) STOPPED before cam3 finished: INVALID for cams 1/3/4/5. My first
+  offline script assumed 25 fps (cams 1/3/4/5 are 10 fps) and built their stationary-anchor caches at 25 fps; the cache was
+  keyed by frame range only, so the fleet reused them. Fixed: queue_cut.anchors_for keys the cache by fps
+  (`*.qanchors_F0_F1_{fps}fps.npz`), the nine bad files deleted, research_es_offline.py and research_xe_offline.py read
+  each camera's fps (the xe offline numbers for non-cam2 windows were computed at 25 fps too; the xe FLEET used the real fps
+  and stands). The stopped fleet's cam2 windows ARE valid (25 fps, same anchors) and match offline exactly: 0700 86.0 ->
+  84.0 vs xe 85.0, 1100 88.1 (= xe), 1600 80.6 vs xe 77.8; es_cam2_* DBs, the same 6 / 4 / 18 tracks as offline.
+- The two moved 07:00 tracks that the operator audited in ebr1 (3661, 7084) were both judged "theft". None judged correct.
+- OFFLINE AT THE RIGHT FPS (runs/v2_week1/es_offline_fps.log): 30 tracks changed fleet-wide, cells 1123 -> 1126. cam2 0700
+  -1.0 (SB thru 08:00), cam2 1600 +2.8 (SB thru 17:00 / 17:45, EB right 17:45), cam5 1600 +1.0 (EB left 17:30; 2 moves),
+  cam3 0 moves, rest 0. By the letter (offline): fleet up, camera means cam2 +0.6 / cam5 +0.33, worst window -1.0: PASS.
+- NEXT: re-run the 12-window fleet (bash runs/v2_week1/es_deliver.sh; cam3 rebuilds nothing - the 10fps caches exist),
+  then failing cells + journey labels (the script does both), list flipped cells, ask the operator. Knob stays OFF.
