@@ -576,3 +576,10 @@ all 12 windows it is near-neutral and cam2 itself does not improve. No 12-window
 - Unproven: whether every moved track is right (only the 16:30 bin was read by eye). EB right 11:00/16:00 not started.
 - eg2r RESULT (runs/v2_week1/fleet_eg2r_cam2.log): the October grazed-exit rule as-is on cam2 vs sw1c: 0700 86.0 -> 86.0,
   1100 89.1 -> 86.1 (-3.0), 1600 78.0 -> 74.5 (-3.5); cam2 mean -2.17. It makes cam2 worse, 16:00 most. Stays OFF.
+- 07:00 / 11:00 MOVES READ (Step 9.206c): 21 of 23 SB moves at 07:00 and 12 of 15 at 11:00 are SB right -> SB thru tracks
+  that end at the FAR LEFT (x 99-240), past the right-turn exit. On video (screenshots/xe_moves_cam2_0700_strips00.png)
+  811 / 2087 / 6938 drive the whole far road: through cars. 4180 / 9655 hop between boxes: undecided. The fix moves them
+  correctly; the 07:00 / 11:00 score dips are SB thru already a few cars over Miovision there, not real turns moved.
+- Dev journey labels on the offline-applied DBs (xeo): 448 -> 449 of 512, only-xe-right 1, only-sw1c-right 0.
+- Offline by the letter: fleet +0.14, camera means cam1 +0.55 / cam2 -0.73 / cam3 0 / cam4 +0.63 / cam5 +0.30, worst window
+  -1.0: would PASS. Running the real 12-window pass-2 fleet (runs/v2_week1/xe_deliver.sh, EXIT_BY_END=1).

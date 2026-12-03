@@ -10,8 +10,11 @@ import numpy as np
 db, rows_p, cam, o, dst, hhmm = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5]), sys.argv[6]
 out = sys.argv[7] if len(sys.argv) > 7 else f"screenshots/cell_cam{cam}_{o}to{dst}_{hhmm.replace(':', '')}"
 only = {int(x) for x in sys.argv[8].split(",")} if len(sys.argv) > 8 else None
-h, m = map(int, hhmm.split(":"))
-hi = f"{h:02d}:{m + 15:02d}" if m < 45 else f"{h + 1:02d}:00"
+if hhmm == "ALL":
+    hhmm, hi = "00:00", "24:00"
+else:
+    h, m = map(int, hhmm.split(":"))
+    hi = f"{h:02d}:{m + 15:02d}" if m < 45 else f"{h + 1:02d}:00"
 PAD, CH, NC = 45, 150, 5
 P = sqlite3.connect("data/projects/97a7849a/project.db")
 vpath = P.execute("SELECT path FROM videos WHERE camera_id=? ORDER BY sort_order", (cam,)).fetchone()[0]

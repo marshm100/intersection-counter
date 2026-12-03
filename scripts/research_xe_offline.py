@@ -9,7 +9,7 @@ from backend.services.rule595 import score_cells
 from v2_score_dev import CORRIDOR, SITES, events_from_db, leg_dir_for, load_miovision, per_min_from_events
 from research_failing_cells import WINDOWS, BASE
 import backend.services.exit_by_end as XE; XE.SHARE_OTHER=float(os.environ.get("XSO","0.8")); XE.SHARE_OWN=float(os.environ.get("XSN","0.1")); XE.MIN_TRACKS=int(os.environ.get("XMN","10"))
-site = SITES[CORRIDOR]; tmp = os.environ["TEMP"] + "/xe_db.db"
+site = SITES[CORRIDOR]
 tot = [0, 0, 0]
 for cam, w in WINDOWS:
     lo, hi = site["windows"][w]
@@ -17,6 +17,7 @@ for cam, w in WINDOWS:
     mio = load_miovision(cam, site); ld = leg_dir_for(CORRIDOR, cam, site); mm = [m for m in mins if m in mio]
     src = str(BASE / f"sw1c_cam{cam}_{w}.db")
     c = {(r["cell"], r["bin"]): r for r in score_cells(per_min_from_events(events_from_db(src, cam, site), ld), mio, mm)}
+    tmp = str(BASE / f"{os.environ.get('XSTEM', 'xeo')}_cam{cam}_{w}.db")
     shutil.copy(src, tmp)
     for s in ("-wal", "-shm"):
         if os.path.exists(src + s): shutil.copy(src + s, tmp + s)
