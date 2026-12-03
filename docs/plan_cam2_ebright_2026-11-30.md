@@ -545,3 +545,5 @@ BAD NEWS FIRST: EB right is still untouched at 0700 (+91 -> +90), and two window
 - 11:00 and 16:00 have no such step: steady +0..+30% per bin (16:30 122/94) - those are real targets.
 - READING: ~75 of the 0700 +91 is the reference, not the software. This is why sw1 / of1 / qc1 / qc2 could not move
   it. A dev yardstick defect; what to do with those four cells is the operator's call (no rule changed here).
+- OPERATOR RULING 2026-12-03: "No, keep them" - Miovision's cam2 EB-right 08:00-09:00 cells stay in the score as they are.
+  The four cells are counted as failing; no exclusion, no reference edit. Work moves to the real excesses.
