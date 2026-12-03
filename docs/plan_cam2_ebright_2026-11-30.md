@@ -594,3 +594,17 @@ window -1.0 vs -3.0), by a hair on the first. Matches the offline check window f
   cam2 SB thru net +23 -> +75, failing bins 8 -> 11 (now over at 07:00/11:00). The moved cars read on video are
   through cars, so the SB thru overshoot is in the reference or in another SB-thru excess, not in this rule - unproven.
 - Dev journey labels 448 -> 449 of 512 (only-xe-right 1, only-sw1c-right 0); phantoms 30, broken 35 unchanged.
+
+## SB THRU DUG (2026-12-03, Step 9.206e; operator: "Hold, dig SB thru"; xe held, knob OFF)
+- The whole SB APPROACH vs Miovision (all SB movements, sw1c): 16:00 window 2894 vs 2907 (-0.4%); 07:00 1973 vs 1879
+  (+5.0%; bins +12 +11 +27 +6 +9 -2 +19 +12); 11:00 1663 vs 1599 (+4.0%; +19 +1 +16 +16 +3 +5 +2 +2).
+- READING: at 16:00 the SB total is right and SB right/thru is a pure mix-up - xe fixes it. At 07:00 / 11:00 there are
+  ~4-5% MORE SB cars than Miovision has, before any split; xe moves real through cars into SB thru (read on video) and
+  that surplus shows up there. The xe "cost" at 07:00/11:00 is this separate approach-level surplus, not the rule.
+- Is the surplus doubles? scripts/research_partial_heads.py (a counted SB track that starts where another counted SB
+  track ended <= 3 s before, or that shares its spot at birth): 07:30 19 candidates, 08:30 10, 11:45 7 (16:30 28,
+  where the total is right - so the test over-fires). Read on video (screenshots/cam2_sbthru_twin_3729_3732.png):
+  3697 -> 3740 is two cars (3740 a blue car of its own); 3729 / 3732 two dark cars driving together. The test finds
+  neighbours, not one car twice. 14/195 SB-thru tracks at 07:30 start mid-road (inferred entry); <= 7 of them doubles.
+- Unproven: where the 07:00 / 11:00 SB surplus comes from (our extra cars vs Miovision missing some). Next: count one busy
+  minute (07:33) by eye with ids drawn, every SB car entering, against our SB counts and Miovision's minute.
