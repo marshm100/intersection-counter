@@ -469,3 +469,18 @@ BAD NEWS FIRST: cam2 1100 fell 89.1 -> 87.3 (-1.8) against the same-day control 
 - Unproven: that witness 9230 is now held by 9176 (not re-read); the 1100 drop's cause.
 NEXT (stage 2, per the declaration): all 12 windows, fleet on the G-DEF-1 letter + 5/95 per window + journey labels vs a
 same-day control. Ship only on the operator's go.
+
+## ARM of1 VERDICT (2026-12-02, runs/v2_week1/of1_deliver.log ALL 23:17:09; no Traceback/FAILED in re-tracks or fleet)
+BAD NEWS FIRST: of1 FAILS the G-DEF-1 letter on its first clause - the fleet FALLS against the same-day control sw1c,
+92.00 -> 91.73 (-0.27). It fixes part of what it was built for (cam2 SB right 11 -> 8 failing bins) and costs more
+elsewhere. Knob stays OFF; not shipped.
+- Per window vs sw1c: cam1 0700 90.9 -> 89.4 (-1.5), cam2 0700 +1.0 / 1100 -1.8 / 1600 +2.6, cam3 0600 -0.2,
+  cam4 0700 86.7 -> 84.4 (-2.3), cam5 0700 94.2 -> 93.1 (-1.1); the other five windows unchanged.
+- Camera means vs sw1c: cam1 -0.75, cam2 +0.60, cam3 -0.20, cam4 -0.77, cam5 -0.37 (camera clause -1.0: holds;
+  window clause -3.0: holds, worst -2.3). Only the fleet clause fails.
+- 5/95 failing cells: 98 -> 100 of ~1230. Journey labels 448 -> 451 of 512 (only-control-right 2, only-of1-right 5,
+  p = 0.45: noise), phantoms 30 -> 31, broken 35 -> 33.
+- Unproven / unexplained: why the 07:00 windows of cam1, cam4, cam5 and cam2 1100 fall - not read. The owner rule hands
+  a box to the track whose recent box it overlaps; on a moving queue a FOLLOWING car's box overlaps the leader's recent
+  box too, so the rule may give a follower to the leader's id. That is a hypothesis, not read on any track.
+- sw1 stays as it was (not shipped, no removal trial needed).
