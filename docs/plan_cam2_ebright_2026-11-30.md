@@ -583,3 +583,14 @@ all 12 windows it is near-neutral and cam2 itself does not improve. No 12-window
 - Dev journey labels on the offline-applied DBs (xeo): 448 -> 449 of 512, only-xe-right 1, only-sw1c-right 0.
 - Offline by the letter: fleet +0.14, camera means cam1 +0.55 / cam2 -0.73 / cam3 0 / cam4 +0.63 / cam5 +0.30, worst window
   -1.0: would PASS. Running the real 12-window pass-2 fleet (runs/v2_week1/xe_deliver.sh, EXIT_BY_END=1).
+
+## ARM xe VERDICT (2026-12-03, Step 9.206d; runs/v2_week1/fleet_xe.log, no Traceback/FAILED)
+BAD NEWS FIRST: the fleet barely moves, 92.12 -> 92.13 (+0.01), and cam2 - the camera it was built for - falls
+84.37 -> 83.63 (-0.74). By the letter it PASSES on all three clauses (fleet up; worst camera cam2 -0.74 vs -1.0; worst
+window -1.0 vs -3.0), by a hair on the first. Matches the offline check window for window. Knob OFF pending operator.
+- Windows: cam1 0700 -0.2, 1600 -0.3; cam2 0700 -1.0, 1100 -1.0, 1600 -0.2; cam4 1600 +1.9; cam5 0700 +1.9, 1600 -1.0;
+  rest 0. Failing 5/95 cells 98 -> 97 (of 1229 -> 1220).
+- What it was built for: cam2 SB right net +123 -> +60 over the three windows, failing bins 11 -> 6 of 24. The cost:
+  cam2 SB thru net +23 -> +75, failing bins 8 -> 11 (now over at 07:00/11:00). The moved cars read on video are
+  through cars, so the SB thru overshoot is in the reference or in another SB-thru excess, not in this rule - unproven.
+- Dev journey labels 448 -> 449 of 512 (only-xe-right 1, only-sw1c-right 0); phantoms 30, broken 35 unchanged.
