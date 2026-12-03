@@ -514,3 +514,23 @@ BAD NEWS FIRST: it does not fix EB right and it loses cam2. 0700 86.0 -> 86.0, 1
   ~206 real EB-right counts against Miovision's 167. A perfect theft fix leaves 0700 EB right ~+39 (+23%) over. Theft is
   about half of the excess at most; the other half is cars the operator saw turn right that Miovision does not have as
   EB right. That is a yardstick question (what Miovision counts at this corner), not a tracker one.
+
+## qc1's "cap" WITHDRAWN, and two more tests (2026-12-03, Step 9.204)
+- WRONG above: "theft is at most half the excess". 32/40 correct has a 95% range of ~64-91% correct, i.e. 23-90 fake
+  counts of 258 - the whole +91 excess is inside it (the ebr1 section said so). Theft can still be all of it.
+- Operator: the top-left area where 227/258 counted EB-right tracks END (screenshots/cam2_ebright_ends_study_0700.png)
+  "is the road" - not a parking lot. Not a yardstick difference there.
+- Simultaneous twins: 78/258 EB-right tracks have another counted track within half a box width >= 10 frames (20 pairs
+  both EB right). Five pairs read on video (screenshots/cam2_ebright_twins_study_0700.png): two different cars one
+  behind the other (3140/3139, 4900/4928), one box spanning two cars (4536), one pickup + trailer-like rear (6841/6846),
+  one theft onto a near car (9966). NOT a double-count mechanism.
+
+## ARM qc2 THE STANDING CAR IS ONE CAR (2026-12-03, Step 9.204): qc1 + rejoin the pieces on the same stopped car
+queue_cut.relink_by_anchor, knob QUEUE_RELINK (default OFF, with QUEUE_CUT): a piece that ENDS on a stopped car and a
+later piece that STARTS on the same stopped car are joined. 2 tests. cam2 vs sw1c (runs/v2_week1/qc2_cam2.sh):
+BAD NEWS FIRST: EB right is still untouched at 0700 (+91 -> +90), and two windows fall: 0700 86.0 -> 84.8, 1100 89.1 ->
+86.1, 1600 78.0 -> 81.8 (+3.8; cells 85 -> 90). cam2 mean -0.13. NOT shipped.
+- Fires: 0700 647 cuts / 287 rejoins; 1100 679 / 208; 1600 1546 / 595.
+- READING: three different id-repairs on the far queue (sw1, of1, qc1/qc2) each move 0700 EB right by <= 4 of +91. The
+  ids are being changed by the hundreds and the 0700 EB-right count does not follow. Whatever makes the 0700 excess, it
+  is not visible to any of these; the next step needs a count by eye of the cars, not another id rule.

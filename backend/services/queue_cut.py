@@ -212,3 +212,56 @@ def cut_queue_thefts(rows: np.ndarray, fps: float, anchors: list[dict]) -> tuple
             next_tid += 1
             stats["queue_cuts"] += 1
     return rows, stats
+
+
+def relink_by_anchor(rows: np.ndarray, anchors: list[dict]) -> tuple[np.ndarray, dict]:
+    """THE STANDING CAR IS ONE CAR (arm qc2): after the cuts, a piece whose TAIL sits on a stopped car
+    (its last MIN_RUN rows on one anchor) and a later piece whose HEAD sits on the SAME stopped car
+    (its first MIN_RUN rows on that anchor) are the same vehicle - an anchor is one car standing still,
+    from the detections alone. Walk each anchor in time; a head that starts after the pending tail
+    ended takes the tail's id. Returns (rows', stats)."""
+    rows = np.array(rows, dtype=np.float64, copy=True)
+    st = {"anchor_links": 0}
+    if not len(rows) or not anchors:
+        return rows, st
+    rows = rows[np.lexsort((rows[:, 1], rows[:, 0]))]
+    lab = np.full(len(rows), -1, dtype=np.int64)
+    o = np.argsort(rows[:, 1], kind="stable")
+    lab[o] = label_rows(rows[o, 1], ctr_to_tlbr(rows[o, 2:6]), anchors)
+    tids, starts = np.unique(rows[:, 0], return_index=True)
+    ends = np.append(starts[1:], len(rows))
+    marks: dict[int, list] = {}
+    span: dict[float, tuple[int, int]] = {}
+    for t, a, b in zip(tids, starts, ends):
+        if b - a < MIN_RUN:
+            continue
+        span[t] = (a, b)
+        h, tl = lab[a:a + MIN_RUN], lab[b - MIN_RUN:b]
+        if h[0] >= 0 and (h == h[0]).all():
+            marks.setdefault(int(h[0]), []).append((int(rows[a, 1]), 1, t))      # head on the car
+        if tl[0] >= 0 and (tl == tl[0]).all():
+            marks.setdefault(int(tl[0]), []).append((int(rows[b - 1, 1]), 0, t))  # tail on the car
+    parent: dict[float, float] = {}
+    for _A, ms in marks.items():
+        pending = None                                   # (tail frame, tid)
+        for f, kind, t in sorted(ms):
+            if kind == 0:
+                pending = (f, t)
+            elif pending is not None and pending[1] != t and f > pending[0]:
+                parent[t] = pending[1]
+                pending = None
+                st["anchor_links"] += 1
+
+    def root(t):
+        seen = set()
+        while t in parent and t not in seen:
+            seen.add(t)
+            t = parent[t]
+        return t
+    if parent:
+        new = np.array([root(t) for t in rows[:, 0]])
+        rows[:, 0] = new
+        # each piece has at most one parent (its head sits on one car) and one child (its tail on
+        # one car), and a child starts after its parent ends: the families are time-ordered chains
+        rows = rows[np.lexsort((rows[:, 1], rows[:, 0]))]
+    return rows, st

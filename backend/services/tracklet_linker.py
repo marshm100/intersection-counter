@@ -241,8 +241,11 @@ def link_rows(rows: np.ndarray, fps: float, gates, frame_size=None, anchors=None
     theft_cuts = 0
     q_stats = {}
     if getattr(c, "QUEUE_CUT", False) and anchors is not None:
-        from backend.services.queue_cut import cut_queue_thefts
+        from backend.services.queue_cut import cut_queue_thefts, relink_by_anchor
         rows, q_stats = cut_queue_thefts(rows, fps, anchors)
+        if getattr(c, "QUEUE_RELINK", False):
+            rows, q_more = relink_by_anchor(rows, anchors)
+            q_stats.update(q_more)
     if getattr(c, "THEFT_SPLIT", False):
         rows, theft_cuts = split_reversals(rows, fps, c)
     order = np.lexsort((rows[:, 1], rows[:, 0]))
@@ -446,6 +449,8 @@ def linker_signature() -> dict:
         "THEFT_RUN_BOXES", "THEFT_REVERSE_DEG", "THEFT_TURN_SIZE_FRAC")}
     if getattr(c, "QUEUE_CUT", False):   # keyed only when on, so the default's dumps keep their hash
         sig["QUEUE_CUT"] = True
+        if getattr(c, "QUEUE_RELINK", False):
+            sig["QUEUE_RELINK"] = True
     if c.LINKER_SCALE_GATE:   # keyed only when on, so the default's lk<sig> dumps keep their hash
         sig["LINKER_SCALE_GATE"] = True
     return sig

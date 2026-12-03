@@ -576,6 +576,10 @@ THEFT_SPLIT = _os2.environ.get("THEFT_SPLIT", "1") in ("1", "true", "on")
 # stationary-car yardstick of Step 9.183, from the detections alone). cam2's EB-right extras are this queue
 # theft (ebr1 audit: 8/40). No new constant: the census's own, validated 7/8 thefts at 1/32 correct.
 QUEUE_CUT = _os2.environ.get("QUEUE_CUT", "0") in ("1", "true", "on")
+# THE STANDING CAR IS ONE CAR (arm qc2, 2026-12-03; with QUEUE_CUT): after the cuts, a piece that ENDS on a stopped
+# car and a later piece that STARTS on the same stopped car (same anchor) are joined - the id goes back to the car's
+# own track instead of each piece having its unseen end guessed (qc1: one fake count became two). No new constant.
+QUEUE_RELINK = _os2.environ.get("QUEUE_RELINK", "0") in ("1", "true", "on")
 THEFT_SAMPLE_S = 0.5
 THEFT_MOVE_WPS = 1.0          # moving = at least 1 box width per second
 THEFT_RUN_S = 1.0             # each run lasts at least 1 s ...
